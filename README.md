@@ -65,9 +65,25 @@ The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUND
 - [x] Local opportunity scoring and SQLite ledger
 - [x] Evidence notes and cash revenue/cost tracking
 - [x] CSV import and summary report
-- [ ] Pluggable public-source research ingestion
+- [x] pCloud US-region API adapter (OAuth bearer token, check/list/create/upload; no delete)\n- [ ] Pluggable public-source research ingestion
 - [ ] Customer interview / landing-page experiment tracker
 - [ ] Scheduled runner with explicit source/API configuration
 - [ ] Deployment and payment integrations (only after compliance and payout checks)
 
 See `docs/OPERATING_PLAN.md` for the initial execution gates.
+
+## Private pCloud storage
+
+This account uses the **US** data region (`https://api.pcloud.com`). The
+integration uses an OAuth bearer token supplied through `PCLOUD_ACCESS_TOKEN`;
+it never stores credentials in this repository. See
+[`docs/PCLOUD_INTEGRATION.md`](docs/PCLOUD_INTEGRATION.md) for OAuth setup,
+folder initialization, upload commands, and data-handling boundaries.
+
+```bash
+export PCLOUD_REGION=us
+export PCLOUD_ACCESS_TOKEN="(inject securely; do not commit)"
+self-funding pcloud check
+self-funding pcloud init-folders
+self-funding pcloud list --folder-id 0
+```
