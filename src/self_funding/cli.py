@@ -42,6 +42,12 @@ def parser() -> argparse.ArgumentParser:
         entry.add_argument("--currency", default="USD")
         entry.add_argument("--note", default="")
 
+    payout = sub.add_parser("analyze-payouts", help="analyze payout and transaction CSV exports")
+    payout.add_argument("--payouts", required=True)
+    payout.add_argument("--transactions", required=True)
+    payout.add_argument("--out-dir", required=True)
+    payout.add_argument("--tolerance", default="0.01")
+
     imp = sub.add_parser("import-csv", help="import opportunities from CSV")
     imp.add_argument("file")
     sub.add_parser("report", help="show cash summary and opportunity pipeline")
@@ -57,6 +63,8 @@ def parser() -> argparse.ArgumentParser:
 
     cloud = sub.add_parser("pcloud", help="private pCloud storage integration")
     cloud_sub = cloud.add_subparsers(dest="pcloud_command", required=True)
+    cloud_sub.add_parser("auth", help="authorize pCloud and store token in OS Keyring")
+    cloud_sub.add_parser("logout", help="remove locally stored pCloud token")
     cloud_sub.add_parser("check", help="verify pCloud OAuth access")
     cloud_sub.add_parser("init-folders", help="create the standard project folder structure")
     cloud_list = cloud_sub.add_parser("list", help="list a pCloud folder")
@@ -104,6 +112,14 @@ def main() -> None:
             init_db()
             add_cash_entry(args.id, args.command, args.amount, args.currency, args.note)
             print(f"Recorded {args.command}: {args.amount:.2f} {args.currency.upper()}")
+        elif args.command == "analyze-payouts":
+            from .payouts import analyze_payouts
+            result = analyze_payouts(args.payouts, args.transactions, args.out_dir, args.tolerance)
+            print("Payout rows: " + str(result["payout_rows"]))
+            print("Transaction rows: " + str(result["transaction_rows"]))
+            print("Exceptions: " + str(result["exceptions"]))
+            print("Exceptions CSV: " + str(result["exceptions_csv"]))
+            print("Summary Markdown: " + str(result["summary_md"]))
         elif args.command == "import-csv":
             init_db()
             with open(args.file, newline="", encoding="utf-8-sig") as f:
@@ -129,7 +145,24 @@ def main() -> None:
                     print(f"#{row['id']} [{row['status']}] {row['target_path']} sha256={row['sha256'][:12]}")
 
         elif args.command == "pcloud":
-            if args.pcloud_command == "oauth-mock":
+            if args.pcloud_command == "auth":
+                import os
+                from .pcloud_oauth import authorize_local
+                client_id = os.environ.get("PCLOUD_CLIENT_ID", "").strip()
+                client_secret = os.environ.get("PCLOUD_CLIENT_SECRET", "")
+                if not client_id or not client_secret:
+                    raise ValueError("Set PCLOUD_CLIENT_ID and PCLOUD_CLIENT_SECRET locally before authorization.")
+                region = os.environ.get("PCLOUD_REGION", "us").lower()
+                result = authorize_local(client_id, client_secret,
+                    os.environ.get("PCLOUD_REDIRECT_URI", "http://127.0.0.1:8765/oauth/callback"), region)
+                print("pCloud authorization completed for " + region.upper() + " region.")
+                print("Account user ID: " + str(result.get("uid", "available")))
+                print("Access token saved to OS Keyring (value not displayed).")
+            elif args.pcloud_command == "logout":
+                from .pcloud_oauth import delete_token
+                delete_token()
+                print("Locally stored pCloud token removed from OS Keyring.")
+            elif args.pcloud_command == "oauth-mock":
                 from urllib.parse import urlparse, parse_qs
                 from .pcloud_oauth import (
                     build_authorize_url, exchange_code_with_mock, new_state, parse_callback,
@@ -185,6 +218,6 @@ def main() -> None:
             print("Top opportunities:")
             for row in rows[:10]:
                 print(f"  #{row['id']} {row['score']:.1f}/100 — {row['title']} [{row['status']}]")
-    except (ValueError, OSError, csv.Error, PCloudError) as exc:
+    except (ValueError, OSError, RuntimeError, TimeoutError, csv.Error, PCloudError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         raise SystemExit(2)
