@@ -129,8 +129,6 @@ def main() -> None:
                     print(f"#{row['id']} [{row['status']}] {row['target_path']} sha256={row['sha256'][:12]}")
 
         elif args.command == "pcloud":
-            from .pcloud import PCloudClient
-            client = PCloudClient()
             if args.pcloud_command == "oauth-mock":
                 from urllib.parse import urlparse, parse_qs
                 from .pcloud_oauth import (
@@ -149,28 +147,31 @@ def main() -> None:
                 print(f"Response type: {parse_qs(urlparse(authorize_url).query)['response_type'][0]}")
                 print(f"Callback region: US ({mock_result['hostname']})")
                 print(f"Token type: {mock_result['token_type']} (mock only; token value suppressed)")
-            elif args.pcloud_command == "check":
-                info = client.user_info().get("userinfo", {})
-                print(f"Connected to pCloud ({client.region.upper()} region).")
-                print(f"Account user ID: {info.get('userid', 'available')}")
-                print(f"Premium: {info.get('premium', 'unknown')}")
-            elif args.pcloud_command == "init-folders":
-                folders = client.initialize_project_folders()
-                print("pCloud project folders ready:")
-                for name, folder_id in folders.items():
-                    print(f"  {name}: folder ID {folder_id}")
-            elif args.pcloud_command == "list":
-                metadata = client.list_folder(args.folder_id)
-                print(f"{metadata.get('path', metadata.get('name', 'folder'))}")
-                for item in metadata.get("contents", []):
-                    kind = "DIR " if item.get("isfolder") else "FILE"
-                    print(f"  {kind}  {item.get('name', '')}  {item.get('size', '')}")
-            elif args.pcloud_command == "upload":
-                folder_id = client.ensure_folder_path(args.folder)
-                result = client.upload_file(args.file, folder_id)
-                print(f"Uploaded {args.file} to {args.folder}.")
-                for item in result.get("metadata", []):
-                    print(f"  {item.get('path', item.get('name', 'file'))} ({item.get('size', '?')} bytes)")
+            else:
+                from .pcloud import PCloudClient
+                client = PCloudClient()
+                if args.pcloud_command == "check":
+                    info = client.user_info().get("userinfo", {})
+                    print(f"Connected to pCloud ({client.region.upper()} region).")
+                    print(f"Account user ID: {info.get('userid', 'available')}")
+                    print(f"Premium: {info.get('premium', 'unknown')}")
+                elif args.pcloud_command == "init-folders":
+                    folders = client.initialize_project_folders()
+                    print("pCloud project folders ready:")
+                    for name, folder_id in folders.items():
+                        print(f"  {name}: folder ID {folder_id}")
+                elif args.pcloud_command == "list":
+                    metadata = client.list_folder(args.folder_id)
+                    print(f"{metadata.get('path', metadata.get('name', 'folder'))}")
+                    for item in metadata.get("contents", []):
+                        kind = "DIR " if item.get("isfolder") else "FILE"
+                        print(f"  {kind}  {item.get('name', '')}  {item.get('size', '')}")
+                elif args.pcloud_command == "upload":
+                    folder_id = client.ensure_folder_path(args.folder)
+                    result = client.upload_file(args.file, folder_id)
+                    print(f"Uploaded {args.file} to {args.folder}.")
+                    for item in result.get("metadata", []):
+                        print(f"  {item.get('path', item.get('name', 'file'))} ({item.get('size', '?')} bytes)")
         elif args.command == "report":
             init_db()
             rows = list_opportunities()
