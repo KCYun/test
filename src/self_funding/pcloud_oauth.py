@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import secrets
 import time
 import urllib.error
@@ -36,7 +35,7 @@ def build_authorize_url(client_id: str, redirect_uri: str, state: str) -> str:
     if not client_id.strip() or not state.strip():
         raise ValueError("client_id and state are required")
     parsed = urllib.parse.urlparse(redirect_uri)
-    if parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "localhost"} or not parsed.port:
+    if parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or not parsed.port:
         raise ValueError("redirect_uri must use an explicit local HTTP loopback address and port")
     return AUTHORIZE_URL + "?" + urllib.parse.urlencode({
         "client_id": client_id,
@@ -74,14 +73,15 @@ def exchange_code(callback: OAuthCallback, client_id: str, client_secret: str,
     """Exchange an authorization code over HTTPS; never log the request URL or response token."""
     if not client_id or not client_secret:
         raise ValueError("PCLOUD_CLIENT_ID and PCLOUD_CLIENT_SECRET are required")
-    params = urllib.parse.urlencode({
+    body = urllib.parse.urlencode({
         "client_id": client_id,
         "client_secret": client_secret,
         "code": callback.code,
-    })
+    }).encode("ascii")
     request = urllib.request.Request(
-        f"https://{callback.hostname}/oauth2_token?{params}",
-        headers={"User-Agent": "ai-self-funding/0.3"},
+        f"https://{callback.hostname}/oauth2_token", data=body,
+        headers={"User-Agent": "ai-self-funding/0.3", "Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -140,7 +140,7 @@ def authorize_local(client_id: str, client_secret: str, redirect_uri: str,
     if expected_region not in {"us", "eu"}:
         raise ValueError("expected_region must be 'us' or 'eu'")
     parsed = urllib.parse.urlparse(redirect_uri)
-    if parsed.hostname not in {"127.0.0.1", "localhost"} or parsed.scheme != "http" or not parsed.port:
+    if parsed.hostname != "127.0.0.1" or parsed.scheme != "http" or not parsed.port:
         raise ValueError("Redirect URI must be an explicit HTTP loopback URL")
     state = new_state()
     authorize_url = build_authorize_url(client_id, redirect_uri, state)
