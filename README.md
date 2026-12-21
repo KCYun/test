@@ -45,7 +45,7 @@ Scores are prioritization aids, not proof of demand. A high score never replaces
 - `self-funding note ID "text"` — append validation evidence.
 - `self-funding revenue ID AMOUNT --currency USD --note "..."` — record collected revenue.
 - `self-funding cost ID AMOUNT --currency USD --note "..."` — record an operating cost.
-- `self-funding report` — show revenue, costs, net cash, and experiment status.
+- `self-funding report` — show revenue, costs, net cash, and experiment status.\n- `self-funding staging init` — create the local eight-folder staging tree.\n- `self-funding staging put FILE --target RELATIVE/PATH` — copy an artifact into staging and enqueue it for future pCloud sync.\n- `self-funding staging queue --status pending` — inspect pending/synced/failed artifacts.
 - `self-funding import-csv FILE.csv` — import opportunities from a CSV using the headers in `examples/opportunities.csv`.
 
 The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUNDING_DB` to use another path. The database is local and excluded from Git.
@@ -66,7 +66,7 @@ The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUND
 - [x] Evidence notes and cash revenue/cost tracking
 - [x] CSV import and summary report
 - [x] pCloud US-region API adapter (OAuth bearer token, check/list/create/upload; no delete)
-- [ ] Pluggable public-source research ingestion
+- [x] Local staging backend and SQLite sync outbox (upload worker pending)\n- [x] Initial global candidate shortlist and validation stop-loss plan\n- [ ] Pluggable public-source research ingestion
 - [ ] Customer interview / landing-page experiment tracker
 - [ ] Scheduled runner with explicit source/API configuration
 - [ ] Deployment and payment integrations (only after compliance and payout checks)
@@ -88,3 +88,4 @@ self-funding pcloud check
 self-funding pcloud init-folders
 self-funding pcloud list --folder-id 0
 ```
+\n## Current market experiment\n\nSee [`docs/INITIAL_MARKET_SCAN_2026-12-21.md`](docs/INITIAL_MARKET_SCAN_2026-12-21.md) for five provisional product candidates, source notes, scores, and a 7-day validation sprint. Import the starter sheet with `self-funding import-csv examples/initial_candidates.csv`. Scores are hypotheses, not proof of demand.\n\nSee [`docs/STAGING_AND_SYNC_QUEUE.md`](docs/STAGING_AND_SYNC_QUEUE.md) for local-first staging. The current queue does not claim remote upload; pCloud sync is a later step after OAuth approval.\n
