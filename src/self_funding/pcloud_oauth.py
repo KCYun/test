@@ -107,8 +107,13 @@ def _keyring():
     except ImportError:
         raise RuntimeError('Install the auth extra first: pip install -e ".[auth]"') from None
     backend = keyring.get_keyring()
-    if getattr(backend, "priority", 0) <= 0:
-        raise RuntimeError("No secure OS Keyring backend is available; refusing to store the pCloud token.")
+    module = type(backend).__module__
+    secure_modules = (
+        "keyring.backends.macOS", "keyring.backends.Windows",
+        "keyring.backends.SecretService", "keyring.backends.kwallet",
+    )
+    if getattr(backend, "priority", 0) <= 0 or not module.startswith(secure_modules):
+        raise RuntimeError("No supported secure OS Keyring backend is active; refusing to store the pCloud token.")
     return keyring
 
 
