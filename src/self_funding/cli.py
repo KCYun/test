@@ -44,6 +44,16 @@ def parser() -> argparse.ArgumentParser:
     imp = sub.add_parser("import-csv", help="import opportunities from CSV")
     imp.add_argument("file")
     sub.add_parser("report", help="show cash summary and opportunity pipeline")
+
+    cloud = sub.add_parser("pcloud", help="private pCloud storage integration")
+    cloud_sub = cloud.add_subparsers(dest="pcloud_command", required=True)
+    cloud_sub.add_parser("check", help="verify pCloud OAuth access")
+    cloud_sub.add_parser("init-folders", help="create the standard project folder structure")
+    cloud_list = cloud_sub.add_parser("list", help="list a pCloud folder")
+    cloud_list.add_argument("--folder-id", type=int, default=0)
+    cloud_upload = cloud_sub.add_parser("upload", help="upload a local file")
+    cloud_upload.add_argument("file")
+    cloud_upload.add_argument("--folder", default="AI-Self-Funding/07_Reports")
     return p
 
 
@@ -88,6 +98,31 @@ def main() -> None:
             with open(args.file, newline="", encoding="utf-8-sig") as f:
                 ids = import_rows(list(csv.DictReader(f)))
             print(f"Imported {len(ids)} opportunities: {', '.join(map(str, ids))}")
+        elif args.command == "pcloud":
+            from .pcloud import PCloudClient
+            client = PCloudClient()
+            if args.pcloud_command == "check":
+                info = client.user_info().get("userinfo", {})
+                print(f"Connected to pCloud ({client.region.upper()} region).")
+                print(f"Account user ID: {info.get('userid', 'available')}")
+                print(f"Premium: {info.get('premium', 'unknown')}")
+            elif args.pcloud_command == "init-folders":
+                folders = client.initialize_project_folders()
+                print("pCloud project folders ready:")
+                for name, folder_id in folders.items():
+                    print(f"  {name}: folder ID {folder_id}")
+            elif args.pcloud_command == "list":
+                metadata = client.list_folder(args.folder_id)
+                print(f"{metadata.get('path', metadata.get('name', 'folder'))}")
+                for item in metadata.get("contents", []):
+                    kind = "DIR " if item.get("isfolder") else "FILE"
+                    print(f"  {kind}  {item.get('name', '')}  {item.get('size', '')}")
+            elif args.pcloud_command == "upload":
+                folder_id = client.ensure_folder_path(args.folder)
+                result = client.upload_file(args.file, folder_id)
+                print(f"Uploaded {args.file} to {args.folder}.")
+                for item in result.get("metadata", []):
+                    print(f"  {item.get('path', item.get('name', 'file'))} ({item.get('size', '?')} bytes)")
         elif args.command == "report":
             init_db()
             rows = list_opportunities()
