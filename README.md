@@ -11,9 +11,9 @@ Requires Python 3.10+.
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -e .
+pip install -e ".[dev]"
 self-funding init
-self-funding add --title "Invoice Exception Desk" --customer "Small B2B service firms" --problem "Late and disputed invoices require manual follow-up" --solution "A focused exception queue for AR follow-up" --evidence "Initial hypothesis; validate with interviews" --demand 3 --gap 3 --build-cost 4 --automation 4 --recurring 4 --risk 3
+self-funding import-csv examples/initial_candidates.csv
 self-funding list
 self-funding report
 ```
@@ -34,7 +34,7 @@ Each dimension is scored 1–5. Higher is better except **risk**, where 5 means 
 | Market reach / size | 15% |
 | Low legal / operational risk | 5% |
 
-Scores are prioritization aids, not proof of demand. A high score never replaces customer validation.
+Scores are prioritization aids, not proof of demand. The current imported candidates score 75.0 (AP Invoice Intake Normalizer), 73.0 (Payout Reconciliation Exception Digest), 73.0 (SaaS Renewal / Vendor Drift Monitor), 71.0 (Invoice Exception Desk), and 61.0 (Marketplace Listing Change Monitor). See `docs/INITIAL_MARKET_SCAN_2026-12-21.md`.
 
 ## Commands
 
@@ -45,8 +45,12 @@ Scores are prioritization aids, not proof of demand. A high score never replaces
 - `self-funding note ID "text"` — append validation evidence.
 - `self-funding revenue ID AMOUNT --currency USD --note "..."` — record collected revenue.
 - `self-funding cost ID AMOUNT --currency USD --note "..."` — record an operating cost.
-- `self-funding report` — show revenue, costs, net cash, and experiment status.\n- `self-funding staging init` — create the local eight-folder staging tree.\n- `self-funding staging put FILE --target RELATIVE/PATH` — copy an artifact into staging and enqueue it for future pCloud sync.\n- `self-funding staging queue --status pending` — inspect pending/synced/failed artifacts.
+- `self-funding report` — show revenue, costs, net cash, and experiment status.
+- `self-funding staging init` — create the local eight-folder staging tree.
+- `self-funding staging put FILE --target RELATIVE/PATH` — copy an artifact into staging and enqueue it for future pCloud sync.
+- `self-funding staging queue --status pending` — inspect pending/synced/failed artifacts.
 - `self-funding import-csv FILE.csv` — import opportunities from a CSV using the headers in `examples/opportunities.csv`.
+- `self-funding pcloud check|init-folders|list|upload` — direct pCloud operations using a locally supplied bearer token (not yet end-to-end verified).
 
 The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUNDING_DB` to use another path. The database is local and excluded from Git.
 
@@ -65,21 +69,21 @@ The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUND
 - [x] Local opportunity scoring and SQLite ledger
 - [x] Evidence notes and cash revenue/cost tracking
 - [x] CSV import and summary report
-- [x] pCloud US-region API adapter (OAuth bearer token, check/list/create/upload; no delete)
-- [x] Local staging backend and SQLite sync outbox (upload worker pending)\n- [x] Initial global candidate shortlist and validation stop-loss plan\n- [ ] Pluggable public-source research ingestion
+- [x] pCloud US-region API adapter (OAuth bearer token; live account verification pending)
+- [x] Local staging backend and SQLite sync outbox (remote upload worker pending)
+- [x] Initial global candidate shortlist and validation stop-loss plan
 - [ ] Customer interview / landing-page experiment tracker
+- [ ] Pluggable public-source research ingestion
+- [ ] pCloud OAuth authorization-code callback and secure token handling
+- [ ] Idempotent sync worker with remote verification
 - [ ] Scheduled runner with explicit source/API configuration
 - [ ] Deployment and payment integrations (only after compliance and payout checks)
 
-See `docs/OPERATING_PLAN.md` for the initial execution gates.
+See `docs/OPERATING_PLAN.md`, `docs/COMPETITOR_GAP_ANALYSIS.md`, and `docs/MVP_SPEC.md`.
 
 ## Private pCloud storage
 
-This account uses the **US** data region (`https://api.pcloud.com`). The
-integration uses an OAuth bearer token supplied through `PCLOUD_ACCESS_TOKEN`;
-it never stores credentials in this repository. See
-[`docs/PCLOUD_INTEGRATION.md`](docs/PCLOUD_INTEGRATION.md) for OAuth setup,
-folder initialization, upload commands, and data-handling boundaries.
+This account uses the **US** data region (`https://api.pcloud.com`). The integration uses an OAuth bearer token supplied through `PCLOUD_ACCESS_TOKEN`; it never stores credentials in this repository. The real OAuth flow is not yet implemented or verified. See `docs/PCLOUD_INTEGRATION.md`.
 
 ```bash
 export PCLOUD_REGION=us
@@ -88,4 +92,9 @@ self-funding pcloud check
 self-funding pcloud init-folders
 self-funding pcloud list --folder-id 0
 ```
-\n## Current market experiment\n\nSee [`docs/INITIAL_MARKET_SCAN_2026-12-21.md`](docs/INITIAL_MARKET_SCAN_2026-12-21.md) for five provisional product candidates, source notes, scores, and a 7-day validation sprint. Import the starter sheet with `self-funding import-csv examples/initial_candidates.csv`. Scores are hypotheses, not proof of demand.\n\nSee [`docs/STAGING_AND_SYNC_QUEUE.md`](docs/STAGING_AND_SYNC_QUEUE.md) for local-first staging. The current queue does not claim remote upload; pCloud sync is a later step after OAuth approval.\n
+
+## Market experiment
+
+See `docs/INITIAL_MARKET_SCAN_2026-12-21.md` for recalculated candidate scores and the validation sprint. Import the starter sheet with `self-funding import-csv examples/initial_candidates.csv`. Scores are hypotheses, not proof of demand.
+
+See `docs/STAGING_AND_SYNC_QUEUE.md` for local-first staging. The current queue does not perform remote pCloud sync.
