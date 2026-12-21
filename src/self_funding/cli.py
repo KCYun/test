@@ -61,6 +61,7 @@ def parser() -> argparse.ArgumentParser:
     cloud_sub.add_parser("init-folders", help="create the standard project folder structure")
     cloud_list = cloud_sub.add_parser("list", help="list a pCloud folder")
     cloud_list.add_argument("--folder-id", type=int, default=0)
+    cloud_sub.add_parser("oauth-mock", help="run a local-only pCloud OAuth protocol mock (no network)")
     cloud_upload = cloud_sub.add_parser("upload", help="upload a local file")
     cloud_upload.add_argument("file")
     cloud_upload.add_argument("--folder", default="AI-Self-Funding/07_Reports")
@@ -130,7 +131,25 @@ def main() -> None:
         elif args.command == "pcloud":
             from .pcloud import PCloudClient
             client = PCloudClient()
-            if args.pcloud_command == "check":
+            if args.pcloud_command == "oauth-mock":
+                from urllib.parse import urlparse, parse_qs
+                from .pcloud_oauth import (
+                    build_authorize_url, exchange_code_with_mock, new_state, parse_callback,
+                )
+                state = new_state()
+                redirect_uri = "http://127.0.0.1:8765/callback"
+                authorize_url = build_authorize_url("MOCK_CLIENT_ID", redirect_uri, state)
+                callback = parse_callback(
+                    f"code=MOCK_AUTH_CODE&state={state}&locationid=1&hostname=api.pcloud.com",
+                    state,
+                )
+                mock_result = exchange_code_with_mock(callback)
+                print("OAuth protocol mock passed (no network request was made).")
+                print(f"Authorize endpoint: {urlparse(authorize_url).scheme}://{urlparse(authorize_url).netloc}{urlparse(authorize_url).path}")
+                print(f"Response type: {parse_qs(urlparse(authorize_url).query)['response_type'][0]}")
+                print(f"Callback region: US ({mock_result['hostname']})")
+                print(f"Token type: {mock_result['token_type']} (mock only; token value suppressed)")
+            elif args.pcloud_command == "check":
                 info = client.user_info().get("userinfo", {})
                 print(f"Connected to pCloud ({client.region.upper()} region).")
                 print(f"Account user ID: {info.get('userid', 'available')}")
