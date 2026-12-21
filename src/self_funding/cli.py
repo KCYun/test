@@ -46,6 +46,15 @@ def parser() -> argparse.ArgumentParser:
     imp.add_argument("file")
     sub.add_parser("report", help="show cash summary and opportunity pipeline")
 
+    staging = sub.add_parser("staging", help="local-first artifact staging and sync outbox")
+    staging_sub = staging.add_subparsers(dest="staging_command", required=True)
+    staging_sub.add_parser("init", help="create the standard local staging folders")
+    staging_put = staging_sub.add_parser("put", help="stage a file and enqueue it for later pCloud sync")
+    staging_put.add_argument("file")
+    staging_put.add_argument("--target", required=True, help="relative path under the standard project folders")
+    staging_queue = staging_sub.add_parser("queue", help="show queued artifacts")
+    staging_queue.add_argument("--status", choices=("pending", "synced", "failed", "all"), default="pending")
+
     cloud = sub.add_parser("pcloud", help="private pCloud storage integration")
     cloud_sub = cloud.add_subparsers(dest="pcloud_command", required=True)
     cloud_sub.add_parser("check", help="verify pCloud OAuth access")
@@ -99,6 +108,25 @@ def main() -> None:
             with open(args.file, newline="", encoding="utf-8-sig") as f:
                 ids = import_rows(list(csv.DictReader(f)))
             print(f"Imported {len(ids)} opportunities: {', '.join(map(str, ids))}")
+        elif args.command == "staging":
+            from pathlib import Path
+            from .storage import LocalStagingBackend
+            from .sync_queue import queue_items, stage_file
+            if args.staging_command == "init":
+                folders = LocalStagingBackend().initialize()
+                print(f"Initialized {len(folders)} local staging folders.")
+                for folder in folders:
+                    print(f"  {folder}")
+            elif args.staging_command == "put":
+                item_id = stage_file(Path(args.file), args.target)
+                print(f"Staged artifact and queued sync item #{item_id}.")
+            elif args.staging_command == "queue":
+                rows = queue_items(args.status)
+                if not rows:
+                    print("No matching sync queue items.")
+                for row in rows:
+                    print(f"#{row['id']} [{row['status']}] {row['target_path']} sha256={row['sha256'][:12]}")
+
         elif args.command == "pcloud":
             from .pcloud import PCloudClient
             client = PCloudClient()
