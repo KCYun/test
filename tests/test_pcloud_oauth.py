@@ -52,3 +52,36 @@ def test_reject_missing_or_repeated_code():
             f"code=x&code=y&state={state}&locationid=1&hostname=api.pcloud.com",
             state,
         )
+
+
+def test_exchange_code_posts_secret_in_body_not_url(monkeypatch):
+    import json
+    from io import BytesIO
+    from urllib.request import Request
+    from self_funding.pcloud_oauth import exchange_code, OAuthCallback
+
+    captured = {}
+    class FakeResponse:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self):
+            return json.dumps({
+                "result": 0, "access_token": "test-token",
+                "token_type": "bearer", "uid": 123,
+            }).encode()
+
+    def fake_urlopen(request, timeout):
+        captured["request"] = request
+        return FakeResponse()
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    callback = OAuthCallback("auth-code", "state", 1, "api.pcloud.com")
+    result = exchange_code(callback, "client-id", "client-secret")
+    request = captured["request"]
+    assert result["uid"] == 123
+    assert request.full_url == "https://api.pcloud.com/oauth2_token"
+    assert b"client-secret" in request.data
+    assert b"client-secret" not in request.full_url.encode()
+    assert request.get_method() == "POST"
