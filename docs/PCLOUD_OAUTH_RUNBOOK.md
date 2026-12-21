@@ -44,11 +44,15 @@ export PCLOUD_REGION=us
 tcsh:
 ```tcsh
 setenv PCLOUD_CLIENT_ID "YOUR_CLIENT_ID"
-# For the secret, prefer a local private launcher that reads it without echo.
 setenv PCLOUD_REGION us
+stty -echo
+printf "pCloud Client Secret: "
+setenv PCLOUD_CLIENT_SECRET "$<"
+stty echo
+printf "\\n"
 ```
 
-Do not put the Client Secret literal in a command that will be saved in shell history. On tcsh, use a private local launcher or switch to a secure interactive shell for secret entry.
+Do not put the Client Secret literal in a command that will be saved in shell history. If terminal input is interrupted while echo is disabled, restore it with `stty echo`.
 
 ## Authorize
 
