@@ -31,6 +31,7 @@ def test_payout_analysis_outputs_traceable_mismatch(tmp_path):
     assert rows[0]["exception_type"] == "payout_amount_mismatch"
     assert rows[0]["source_row"] == "2"
     assert rows[0]["expected_amount"] == "92.00"
+    assert rows[0]["evidence_rows"] == "transactions.csv:2"
 
 
 def test_payout_analysis_flags_unmatched_and_duplicate_transaction(tmp_path):
