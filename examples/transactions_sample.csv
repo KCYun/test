@@ -1,0 +1,5 @@
+payout_id,transaction_id,transaction_date,currency,gross_amount,fee_amount,refund_amount
+PO-1001,TX-001,2026-12-17,USD,100.00,3.00,5.00
+PO-1001,TX-002,2026-12-17,USD,20.00,1.00,0.00
+PO-1002,TX-003,2026-12-18,USD,50.00,1.00,0.00
+PO-9999,TX-004,2026-12-18,USD,12.00,0.50,0.00
