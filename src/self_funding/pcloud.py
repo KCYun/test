@@ -31,6 +31,12 @@ class PCloudClient:
 
     def __init__(self, token: str | None = None, region: str | None = None, timeout: int = 30):
         self.token = (token or os.environ.get("PCLOUD_ACCESS_TOKEN", "")).strip()
+        if not self.token:
+            try:
+                from .pcloud_oauth import load_token
+                self.token = (load_token() or "").strip()
+            except RuntimeError:
+                self.token = ""
         self.region = (region or os.environ.get("PCLOUD_REGION", "us")).strip().lower()
         self.timeout = timeout
         if self.region not in API_HOSTS:
