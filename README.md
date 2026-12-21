@@ -1,0 +1,73 @@
+# AI Self-Funding
+
+A local-first opportunity research and validation engine. It helps turn market observations into scored experiments, tracks validation evidence, and records actual revenue and operating costs.
+
+**Current stage:** research/validation tooling. This repository does not autonomously browse the web, publish products, contact prospects, open accounts, or move money. Those capabilities require separately configured services, credentials, runtime scheduling, and explicit approvals.
+
+## Quick start
+
+Requires Python 3.10+.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .
+self-funding init
+self-funding add --title "Invoice Exception Desk" --customer "Small B2B service firms" --problem "Late and disputed invoices require manual follow-up" --solution "A focused exception queue for AR follow-up" --evidence "Initial hypothesis; validate with interviews" --demand 3 --gap 3 --build-cost 4 --automation 4 --recurring 4 --risk 3
+self-funding list
+self-funding report
+```
+
+On Windows, activate with `.venv\\Scripts\\activate`.
+
+## Scoring model
+
+Each dimension is scored 1–5. Higher is better except **risk**, where 5 means high risk and is inverted in the score.
+
+| Dimension | Weight |
+|---|---:|
+| Evidence of paid demand | 25% |
+| Competitive gap | 15% |
+| Low build cost / effort | 15% |
+| Delivery automation potential | 15% |
+| Recurring revenue potential | 10% |
+| Market reach / size | 15% |
+| Low legal / operational risk | 5% |
+
+Scores are prioritization aids, not proof of demand. A high score never replaces customer validation.
+
+## Commands
+
+- `self-funding init` — create the local SQLite database.
+- `self-funding add ...` — add an opportunity and its initial evidence note.
+- `self-funding list` — list opportunities by score.
+- `self-funding show ID` — show one opportunity and its evidence.
+- `self-funding note ID "text"` — append validation evidence.
+- `self-funding revenue ID AMOUNT --currency USD --note "..."` — record collected revenue.
+- `self-funding cost ID AMOUNT --currency USD --note "..."` — record an operating cost.
+- `self-funding report` — show revenue, costs, net cash, and experiment status.
+- `self-funding import-csv FILE.csv` — import opportunities from a CSV using the headers in `examples/opportunities.csv`.
+
+The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUNDING_DB` to use another path. The database is local and excluded from Git.
+
+## Operating rules
+
+1. Separate hypotheses, evidence, and verified outcomes.
+2. Count revenue only when payment is actually collected; unpaid invoices and projected sales are not revenue.
+3. Track refunds and fees as costs (or add a negative revenue entry with a clear note).
+4. Never commit API keys, payment credentials, customer financial data, or personal information.
+5. Do not scrape sites or send outreach without checking each service's terms and applicable law.
+6. Do not automate account creation, contracts, payments, or financial transfers.
+7. Keep human approval for public launches, paid ads, customer messaging, and any money movement.
+
+## Roadmap
+
+- [x] Local opportunity scoring and SQLite ledger
+- [x] Evidence notes and cash revenue/cost tracking
+- [x] CSV import and summary report
+- [ ] Pluggable public-source research ingestion
+- [ ] Customer interview / landing-page experiment tracker
+- [ ] Scheduled runner with explicit source/API configuration
+- [ ] Deployment and payment integrations (only after compliance and payout checks)
+
+See `docs/OPERATING_PLAN.md` for the initial execution gates.
