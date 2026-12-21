@@ -12,6 +12,9 @@ license = { text = "MIT" }
 authors = [{ name = "AI Self-Funding Project" }]
 dependencies = []
 
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
 [project.scripts]
 self-funding = "self_funding.cli:main"
 
