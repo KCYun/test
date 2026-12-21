@@ -2,61 +2,66 @@
 
 ## Decision status
 
-This is a desk-research shortlist, not validated demand and not a product commitment. No customer interviews, waitlist signups, or payments have been collected. Scores are provisional hypotheses using the repository's 1–5 model (risk 5 = highest risk, and is inverted).
+This is a desk-research shortlist, not validated demand and not a product commitment. No customer interviews, waitlist signups, or payments have been collected. Scores are recalculated from the repository's `ledger.py` scoring formula using the actual imported candidate inputs. They remain prioritization hypotheses, not measured market facts.
 
 ## Market signals
 
-- A 2026 U.S. SMB survey of 1,014 financial decision-makers reported high transaction fees (30%), delayed customer payments (29%), manual data entry (24%), and disconnected software (22%) as common cash-flow/invoicing/payment pain points. This is useful directional evidence, but the report is sponsored and U.S.-specific.
-- A 2025 AR automation survey reported difficulty reconciling payments (60%) and lack of visibility into payment status/errors (55%) among surveyed organizations. The population and methodology must be checked before generalizing.
-- Ecommerce reconciliation can be unusually messy: refunds, disputes, payout timing, marketplace settlements, and COGS data may appear in different reports. That suggests a focused exception-reporting opportunity, but established accounting products and platform APIs are a substantial competitive barrier.
-- Basic accounts-receivable reminders are already common in accounting products. A new product should focus on exceptions (partial payments, short-pays, disputed invoices, unidentified deposits, promised-payment dates), not generic reminders.
+- A 2026 U.S. SMB survey of 1,014 financial decision-makers reported transaction fees (30%), delayed customer payments (29%), manual data entry (24%), and disconnected software (22%) as common cash-flow/invoicing/payment pain points. Directional only: sponsored and U.S.-specific.
+- A 2025 AR automation survey reported difficulty reconciling payments (60%) and lack of visibility into payment status/errors (55%) among surveyed organizations. Population and methodology should be checked before generalizing.
+- Ecommerce reconciliation is complex across orders, refunds, disputes, platform fees, payout timing, and bank deposits. But established tools already automate much of this workflow.
+- Invoice capture is mature: Dext and Hubdoc extract invoice fields, support review/duplicate detection, and connect into accounting workflows. A generic OCR-to-CSV tool is not a defensible gap.
+- SaaS renewal tracking also has free and low-cost alternatives, including spreadsheets and lightweight SaaS management tools. A simple reminder calendar is commoditized.
 
-## Candidate shortlist
+## Recalculated candidate shortlist
 
-Scores are provisional and must not be presented as measured market facts.
+Formula from `src/self_funding/ledger.py`: demand 25%, gap 15%, build-cost ease 15%, automation 15%, recurring 10%, market 15%, and low-risk 5%. Each dimension is 1–5; risk=5 is highest risk and is inverted.
 
-| Candidate | Customer / narrow job | Demand | Gap | Build | Auto | Recurring | Market | Risk | Score / 100 |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Payout Reconciliation Exception Digest | Small Shopify / multi-channel sellers: identify payout-to-order/refund/fee mismatches from CSV exports | 4 | 3 | 3 | 4 | 4 | 4 | 3 | 73 |
-| Invoice Exception Desk | Small B2B service firms: track partial payments, short-pays, disputes and promised dates from CSV | 3 | 3 | 4 | 4 | 4 | 4 | 3 | 71 |
-| AP Invoice Intake Normalizer | Small agencies: convert supplier invoice PDFs/CSVs into a consistent approval-ready CSV with exception flags | 4 | 3 | 3 | 5 | 4 | 4 | 4 | 73 |
-| SaaS Renewal / Vendor Drift Monitor | Small agencies: alert on renewal dates, price changes and duplicate subscriptions from exported billing data | 3 | 3 | 4 | 5 | 3 | 4 | 2 | 73 |
-| Marketplace Listing Change Monitor | Small brands: monitor competitor listing/price/availability changes and send digest alerts | 3 | 2 | 3 | 4 | 3 | 4 | 5 | 57 |
+| Rank | Candidate | Demand | Gap | Build | Auto | Recurring | Market | Risk | Actual score / 100 |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | AP Invoice Intake Normalizer | 4 | 3 | 3 | 5 | 4 | 4 | 4 | **75.0** |
+| 2 | Payout Reconciliation Exception Digest | 4 | 3 | 3 | 4 | 4 | 4 | 3 | **73.0** |
+| 2 | SaaS Renewal / Vendor Drift Monitor | 3 | 3 | 4 | 5 | 3 | 4 | 2 | **73.0** |
+| 4 | Invoice Exception Desk | 3 | 3 | 4 | 4 | 4 | 4 | 3 | **71.0** |
+| 5 | Marketplace Listing Change Monitor | 3 | 2 | 3 | 4 | 3 | 4 | 5 | **61.0** |
 
-## Initial ranking and caveats
+The score ordering is not a product decision. The AP invoice candidate scores highest numerically, but competitor saturation and sensitive-document handling materially weaken its differentiation. Payout reconciliation has clearer measurable exceptions but strong incumbents. SaaS renewal monitoring is easy to prototype but competes with free tools. All three need buyer interviews and paid-pilot evidence.
 
-1. **Payout Reconciliation Exception Digest** — strongest problem signal and clear measurable output. Main risk: API/CSV format fragmentation and incumbents. Start CSV-only; do not promise accounting-grade reconciliation.
-2. **AP Invoice Intake Normalizer** — repeated manual handling is costly and automation-friendly. Main risk: OCR accuracy, sensitive invoice data, and integrations. Start with user-supplied sample files and local processing.
-3. **SaaS Renewal / Vendor Drift Monitor** — easy to prototype with CSV exports and recurring alerts. Main risk: weak urgency for very small firms and data freshness.
-4. **Invoice Exception Desk** — real pain, but generic reminders are commoditized. Only proceed if interviews confirm meaningful exception workflows not solved by existing accounting software.
-5. **Marketplace Listing Change Monitor** — easy to describe but crowded and exposed to website terms, anti-bot controls, and data reliability. Do not build a scraper-first product.
+## Competitive implications
 
-The three top candidates are close; scores alone do not select a winner. We should run a low-cost demand test for the top three before writing production software.
+1. **Payout Reconciliation Exception Digest:** Synder already syncs sales, fees, taxes, refunds, and payouts into accounting platforms, offers transaction reconciliation, and starts at a material monthly price point. A new product cannot win by claiming “reconciliation automation.” Possible narrow gap to test: independent, read-only exception QA across exported payout/order/refund CSVs, with transparent evidence rows and no accounting write-back. Do not claim this gap is proven.
+2. **AP Invoice Intake Normalizer:** Dext and Hubdoc already capture invoices, extract fields, detect duplicates/review failures, and publish into accounting tools. Do not build another generic OCR pipeline. Only test a narrow exception layer for messy supplier formats, cross-document validation, or customer-specific approval-ready exports where current tools demonstrably fail.
+3. **SaaS Renewal / Vendor Drift Monitor:** Enterprise platforms offer renewal calendars, spend and usage signals; smaller users can use free trackers or inexpensive spreadsheet templates. A viable niche would need a frictionless CSV/email-export workflow and verified price/renewal change evidence, not reminders alone.
+4. **Invoice Exception Desk:** Basic AR reminders are widely available. Test only the workflow around short-pays, partial payments, unidentified deposits, disputes, and promised-payment dates across multiple sources.
 
-## 7-day validation sprint
+## Next validation sprint
 
-- Day 1: prepare one-page problem/solution pages for the top three. Clearly label them as early access / prototype, not finished software.
-- Day 2–3: recruit 10 qualified operators per candidate from public communities, founder groups, and targeted business directories. Respect platform rules; no bulk unsolicited messaging.
-- Day 3–5: conduct problem interviews. Ask about the last real incident, current workaround, time/cost, existing software, and who approves payment.
-- Day 5–6: offer a manually delivered paid pilot (e.g. a one-off sample report or 2-week concierge trial) before building integrations.
-- Day 7: choose one only if there are at least 3 qualified buyers willing to pay or place a refundable deposit, and at least 5 interviewees independently describe the same painful workflow. Email interest alone is not payment validation.
+- Recruit 8–10 qualified operators for each of the top three candidates (not generic survey respondents).
+- Ask about the last concrete incident, files/tools used, time spent, financial impact, frequency, current workaround, and who can approve a purchase.
+- Request a sanitized sample export or redacted document only after explaining data handling; do not collect bank credentials or unnecessary personal data.
+- Offer a manually prepared paid diagnostic report before building integrations.
+- Choose one product only after at least 3 qualified buyers commit to a paid pilot/deposit and at least 5 independently describe the same recurring costly workflow. Treat verbal interest as weaker than payment.
 
 ## Stop-loss rules
 
 - Maximum pre-validation build effort: 8 focused hours per candidate.
-- Maximum pre-validation cash spend: US$25 total across all candidates; no paid ads.
-- Stop or reposition a candidate if, after 10 qualified conversations, fewer than 3 people confirm the problem is frequent and costly.
-- Do not build a full integration until at least 3 target customers commit to a paid pilot or equivalent documented purchase intent.
-- Stop immediately if the required data access violates platform terms or requires collecting more sensitive customer data than the MVP needs.
+- Maximum pre-validation cash spend: US$25 total; no paid ads.
+- Stop/reposition if fewer than 3 of 10 qualified interviews confirm frequent, costly pain.
+- No full integration until at least 3 target customers commit to a paid pilot or equivalent documented purchase intent.
+- Stop if platform terms, privacy requirements, or data sensitivity make the MVP uneconomic.
 
 ## Payment platform note
 
-Do not open a Lemon Squeezy account: its official documentation says new sign-ups stopped on 2026-11-16 and transaction processing is scheduled to end on 2027-03-31. Evaluate Paddle after selecting the product and checking seller eligibility/KYC. Country support is not a guarantee of individual approval.
+Do not open a Lemon Squeezy account: its official migration documentation says new sign-ups stopped on 2026-11-16 and transaction processing is scheduled to end on 2027-03-31. Evaluate payment providers only after selecting a product and checking Taiwan seller eligibility and individual KYC.
 
 ## Sources
 
-- Datos Insights / Fiserv, *Too Many Tools, Not Enough Bank: The SMB Need for Functional Consolidation*, 2026 survey of 1,014 U.S. SMB decision-makers: https://www.fiserv.com/content/dam/fiserv-ent/final-files/marketing-collateral/white-papers/datos-smb-case-study-0726.pdf
+- Datos Insights / Fiserv, *Too Many Tools, Not Enough Bank*, 2026 SMB survey: https://www.fiserv.com/content/dam/fiserv-ent/final-files/marketing-collateral/white-papers/datos-smb-case-study-0726.pdf
 - BillingPlatform, *AR Automation Survey Report 2025*: https://get.billingplatform.com/hubfs/White-Papers/AR%20Automation%20Survey%20Report%202025.pdf
+- Synder Shopify App Store listing and pricing: https://apps.shopify.com/synder
+- Dext invoice capture and pricing: https://dext.com/en/business/product/capture-receipts-and-invoices
+- Xero Central, Hubdoc workflow and extraction limitations: https://central.xero.com/0/article/About-data-extraction-in-Hubdoc?userregion=true
+- Teisko SaaS subscription tracker: https://teisko.com/saas-subscription-tracker/
+- Costloop subscription tracking: https://appsumo.com/products/costloop/
 - Lemon Squeezy migration notice: https://docs.lemonsqueezy.com/migration
-- Paddle supported supplier countries: https://www.paddle.com/help/start/intro-to-paddle/which-countries-are-supported-by-paddle
-- Fit Small Business, accounts receivable automation overview (useful competitor/feature context, not primary demand research): https://fitsmallbusiness.com/accounting/accounts-receivable-automation/
+
+*Research date: 2026-12-21. Competitor feature/pricing pages can change; re-check before launch. This scan is not a substitute for customer validation.*
