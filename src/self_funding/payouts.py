@@ -106,7 +106,8 @@ def analyze_payouts(payouts_file: str | Path, transactions_file: str | Path,
         if currencies != {payout_currency}:
             exceptions.append(_exception("currency_mismatch", pid, payout_path.name, payout.line,
                                          "", payout_currency, ",".join(sorted(currencies)),
-                                         "Payout currency differs from transaction currency set"))
+                                         "Payout currency differs from transaction currency set",
+                                         ",".join(f"{tx_path.name}:{r.line}" for r in rows)))
         gross = sum((_money(r.values["gross_amount"], tx_path.name, r.line, "gross_amount")
                      for r in rows), Decimal("0"))
         fees = sum((_money(r.values["fee_amount"], tx_path.name, r.line, "fee_amount")
@@ -121,12 +122,13 @@ def analyze_payouts(payouts_file: str | Path, transactions_file: str | Path,
                 "payout_amount_mismatch", pid, payout_path.name, payout.line, "",
                 str(observed), str(expected),
                 f"Observed minus calculated = {delta}; calculated as gross - fee - refund",
+                ",".join(f"{tx_path.name}:{r.line}" for r in rows),
             ))
 
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     fields = ["exception_type", "payout_id", "source_file", "source_row",
-              "transaction_id", "observed_amount", "expected_amount", "reason"]
+              "transaction_id", "observed_amount", "expected_amount", "evidence_rows", "reason"]
     exceptions.sort(key=lambda x: (x["payout_id"], x["exception_type"], int(x["source_row"] or 0)))
     with (output / "exceptions.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -160,9 +162,11 @@ def analyze_payouts(payouts_file: str | Path, transactions_file: str | Path,
 
 
 def _exception(kind: str, payout_id: str, filename: str, line: int,
-               transaction_id: str, observed: str, expected: str, reason: str) -> dict[str, str]:
+               transaction_id: str, observed: str, expected: str, reason: str,
+               evidence_rows: str = "") -> dict[str, str]:
     return {
         "exception_type": kind, "payout_id": payout_id, "source_file": filename,
         "source_row": str(line), "transaction_id": transaction_id,
-        "observed_amount": observed, "expected_amount": expected, "reason": reason,
+        "observed_amount": observed, "expected_amount": expected,
+        "evidence_rows": evidence_rows, "reason": reason,
     }
