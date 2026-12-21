@@ -50,6 +50,7 @@ Scores are prioritization aids, not proof of demand. The current imported candid
 - `self-funding staging put FILE --target RELATIVE/PATH` — copy an artifact into staging and enqueue it for future pCloud sync.
 - `self-funding staging queue --status pending` — inspect pending/synced/failed artifacts.
 - `self-funding import-csv FILE.csv` — import opportunities from a CSV using the headers in `examples/opportunities.csv`.
+- `self-funding pcloud oauth-mock` — run a local-only OAuth protocol mock; no network or credentials required.
 - `self-funding pcloud check|init-folders|list|upload` — direct pCloud operations using a locally supplied bearer token (not yet end-to-end verified).
 
 The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUNDING_DB` to use another path. The database is local and excluded from Git.
