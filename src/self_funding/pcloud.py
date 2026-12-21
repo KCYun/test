@@ -27,7 +27,7 @@ class PCloudError(RuntimeError):
 
 
 class PCloudClient:
-    """Small pCloud HTTP API client. Uses an OAuth access token from the environment."""
+    """pCloud HTTP API client; reads a token from env or OS Keyring."""
 
     def __init__(self, token: str | None = None, region: str | None = None, timeout: int = 30):
         self.token = (token or os.environ.get("PCLOUD_ACCESS_TOKEN", "")).strip()
@@ -42,7 +42,7 @@ class PCloudClient:
         if self.region not in API_HOSTS:
             raise PCloudError("PCLOUD_REGION must be 'us' or 'eu'.")
         if not self.token:
-            raise PCloudError("Missing PCLOUD_ACCESS_TOKEN. Set it in your local environment.")
+            raise PCloudError("No pCloud token found. Run `self-funding pcloud auth` or set PCLOUD_ACCESS_TOKEN locally.")
         self.base_url = API_HOSTS[self.region]
 
     def _request(self, method: str, params: dict[str, Any] | None = None,
