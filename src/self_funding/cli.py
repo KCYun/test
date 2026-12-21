@@ -5,6 +5,7 @@ import csv
 import sys
 
 from . import __version__
+from .pcloud import PCloudError
 from .ledger import (
     add_cash_entry, add_note, add_opportunity, cash_summary, evidence_for,
     get_opportunity, import_rows, init_db, list_opportunities,
@@ -136,6 +137,6 @@ def main() -> None:
             print("Top opportunities:")
             for row in rows[:10]:
                 print(f"  #{row['id']} {row['score']:.1f}/100 — {row['title']} [{row['status']}]")
-    except (ValueError, OSError, csv.Error) as exc:
+    except (ValueError, OSError, csv.Error, PCloudError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         raise SystemExit(2)
