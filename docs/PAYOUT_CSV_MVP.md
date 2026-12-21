@@ -39,7 +39,7 @@ self-funding analyze-payouts \
   --out-dir data/payout-report
 ```
 
-Expected sample outcome: four transaction rows, two payout rows, and three findings (PO-1002 amount mismatch, TX-004 unmatched transaction, plus the relevant mismatch count based on the supplied data). The sample deliberately contains an unmatched transaction and a mismatch for smoke testing.
+The synthetic runbook sample contains three payouts and four transactions. It deliberately produces three findings: one payout amount mismatch (PO-1001), one unmatched transaction (TX-004), and one payout without transaction rows (PO-1003).
 
 ## Safety and privacy
 
