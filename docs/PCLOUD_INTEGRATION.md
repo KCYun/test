@@ -39,8 +39,8 @@ or refresh; the operator supplies an already-authorized token.
 pip install -e .
 self-funding pcloud check
 self-funding pcloud init-folders
-self-funding pcloud list /
-self-funding pcloud upload ./reports/weekly.md --folder 07_Reports
+self-funding pcloud list --folder-id 0
+self-funding pcloud upload ./reports/weekly.md --folder AI-Self-Funding/07_Reports
 ```
 
 The initializer creates this private structure (existing folders are reused):
