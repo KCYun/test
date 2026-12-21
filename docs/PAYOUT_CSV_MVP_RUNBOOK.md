@@ -20,7 +20,7 @@ self-funding analyze-payouts \
 ```
 
 Expected summary:
-- Payout rows: 2
+- Payout rows: 3
 - Transaction rows: 4
 - Exceptions: 3
 - Output files: `data/payout-report/exceptions.csv` and `data/payout-report/summary.md`
