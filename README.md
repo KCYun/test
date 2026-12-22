@@ -76,6 +76,8 @@ The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUND
 - [x] pCloud EU/US API adapter (EU default; real EU account verified)
 - [x] Local staging backend, SQLite sync outbox, and verified remote upload worker
 - [x] Initial global candidate shortlist and validation stop-loss plan
+- [x] Static product preview with browser-only Shopify CSV analysis (not yet publicly deployed)
+- [x] Self-service SaaS architecture and launch gates documented
 - [ ] Customer interview / landing-page experiment tracker
 - [ ] Pluggable public-source research ingestion
 - [x] pCloud OAuth authorization-code callback and secure token handling (real EU account verified)
@@ -83,6 +85,10 @@ The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUND
 - [x] Shopify Payments CSV adapter, transaction-level Net checks, payout matching and standalone HTML digest v0.2
 - [x] Idempotent pCloud sync worker with remote SHA-256 verification
 - [ ] Scheduled runner with explicit source/API configuration
+- [ ] Public static preview publication (requires owner approval and privacy/support pages)
+- [ ] Account, usage entitlement, private upload, worker queue, and report delivery backend
+- [ ] Payment provider selection and signed billing webhooks (after Taiwan eligibility checks)
+- [ ] Automated acquisition analytics and content funnel
 - [ ] Deployment and payment integrations (only after compliance and payout checks)
 
 See `docs/OPERATING_PLAN.md`, `docs/COMPETITOR_GAP_ANALYSIS.md`, and `docs/MVP_SPEC.md`.
