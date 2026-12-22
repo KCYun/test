@@ -73,6 +73,9 @@ def parser() -> argparse.ArgumentParser:
     cloud_upload = cloud_sub.add_parser("upload", help="upload a local file")
     cloud_upload.add_argument("file")
     cloud_upload.add_argument("--folder", default="AI-Self-Funding/07_Reports")
+    cloud_sync = cloud_sub.add_parser("sync", help="upload queued artifacts and verify remote SHA-256")
+    cloud_sync.add_argument("--limit", type=int, default=0, help="maximum queue items; 0 means all")
+    cloud_sync.add_argument("--include-failed", action="store_true", help="retry failed queue items")
     return p
 
 
@@ -152,7 +155,7 @@ def main() -> None:
                 client_secret = os.environ.get("PCLOUD_CLIENT_SECRET", "")
                 if not client_id or not client_secret:
                     raise ValueError("Set PCLOUD_CLIENT_ID and PCLOUD_CLIENT_SECRET locally before authorization.")
-                region = os.environ.get("PCLOUD_REGION", "us").lower()
+                region = os.environ.get("PCLOUD_REGION", "eu").lower()
                 result = authorize_local(client_id, client_secret,
                     os.environ.get("PCLOUD_REDIRECT_URI", "http://127.0.0.1:8765/oauth/callback"), region)
                 print("pCloud authorization completed for " + region.upper() + " region.")
@@ -184,7 +187,10 @@ def main() -> None:
                 from .pcloud import PCloudClient
                 client = PCloudClient()
                 if args.pcloud_command == "check":
-                    info = client.user_info().get("userinfo", {})
+                    response = client.user_info()
+                    info = response.get("userinfo")
+                    if not isinstance(info, dict):
+                        info = response
                     print(f"Connected to pCloud ({client.region.upper()} region).")
                     print(f"Account user ID: {info.get('userid', 'available')}")
                     print(f"Premium: {info.get('premium', 'unknown')}")
@@ -205,6 +211,14 @@ def main() -> None:
                     print(f"Uploaded {args.file} to {args.folder}.")
                     for item in result.get("metadata", []):
                         print(f"  {item.get('path', item.get('name', 'file'))} ({item.get('size', '?')} bytes)")
+                elif args.pcloud_command == "sync":
+                    from .sync_worker import sync_queue
+                    result = sync_queue(client, limit=args.limit, include_failed=args.include_failed)
+                    print("pCloud sync complete.")
+                    print(f"Selected: {result['selected']}")
+                    print(f"Synced and SHA-256 verified: {result['synced']}")
+                    print(f"Failed: {result['failed']}")
+                    print(f"Skipped: {result['skipped']}")
         elif args.command == "report":
             init_db()
             rows = list_opportunities()
