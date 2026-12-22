@@ -26,6 +26,12 @@ class PCloudError(RuntimeError):
     """Safe-to-display pCloud API error; never includes credentials."""
 
 
+def normalize_user_info(payload: dict[str, Any]) -> dict[str, Any]:
+    """Accept both documented top-level fields and legacy nested userinfo payloads."""
+    nested = payload.get("userinfo")
+    return nested if isinstance(nested, dict) else payload
+
+
 class PCloudClient:
     """pCloud HTTP API client; reads a token from env or OS Keyring."""
 
