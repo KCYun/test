@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Private browser-based Shopify Payments payout reconciliation preview.">
+<title>Payout Exception Digest — Shopify Payments</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#607087;--line:#dfe6ee;--bg:#f5f7fb;--blue:#285b91;--green:#176b4b;--amber:#8a5a12;--red:#a43b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:0 22px}header{background:#fff;border-bottom:1px solid var(--line);padding:20px 0}.nav{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:-.03em}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:4px 9px;border-radius:99px}
+.hero{padding:68px 0 42px}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(36px,6vw,58px);line-height:1.06;letter-spacing:-.055em;max-width:790px;margin:15px 0}.lead{font-size:18px;color:var(--muted);max-width:720px}
+button,.button{border:0;border-radius:9px;padding:12px 17px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.secondary{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}.trust{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px}.trust span:before{content:"✓";color:var(--green);font-weight:800;margin-right:6px}
+main{padding:22px 0 65px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:23px;box-shadow:0 4px 20px #182b4508}h2{font-size:22px;letter-spacing:-.03em;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:13px}.drop{border:1.5px dashed #b8c7d8;border-radius:12px;padding:18px;margin:15px 0;background:#fbfdff}label{display:block;font-size:13px;font-weight:700;margin:12px 0 7px}input[type=file]{width:100%;font:inherit;font-size:13px}
+.status{padding:11px 13px;border-radius:9px;background:#eaf2fb;color:#214d78;font-size:13px;margin:14px 0}.status.good{background:#eaf6f0;color:var(--green)}.status.warn{background:#fff5e5;color:var(--amber)}.status.bad{background:#fff0f0;color:var(--red)}.privacy{border-left:3px solid var(--green);padding:10px 14px;background:#f0f8f4;color:#24583f;font-size:13px;margin-top:15px}
+.hidden{display:none!important}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.kpi{border:1px solid var(--line);border-radius:11px;padding:13px}.kpi strong{display:block;font-size:27px;letter-spacing:-.04em}.kpi span{font-size:12px;color:var(--muted)}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);background:#f8fafc;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:17px}.step{padding:17px;border:1px solid var(--line);border-radius:12px}.step b{display:block;margin-bottom:5px}footer{border-top:1px solid var(--line);padding:24px 0 38px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.grid,.steps{grid-template-columns:1fr}.hero{padding-top:45px}.panel{padding:18px}.wrap{padding:0 16px}}
+</style></head>
+<body>
+<header><div class="wrap nav"><div class="brand">Payout Exception Digest</div><div class="tag">EARLY ACCESS PREVIEW · v0.3</div></div></header>
+<section class="hero"><div class="wrap"><div class="eyebrow">Shopify Payments · CSV-first reconciliation</div>
+<h1>Know what needs attention in your payout exports.</h1>
+<p class="lead">Check transaction-level net values, group activity by payout ID, and surface rows that deserve a closer look. No Shopify login. No bank connection. No accounting-system access.</p>
+<div class="actions"><button id="tryDemo">Run the sample report</button><a class="button secondary" href="#analyzer">Analyze a CSV on this device</a></div>
+<div class="trust"><span>Files stay in your browser</span><span>Source-row traceability</span><span>Ambiguous matches are not guessed</span></div></div></section>
+<main><div class="wrap"><div class="grid">
+<section class="panel" id="analyzer"><h2>Try your own export</h2><p class="muted small">Choose a Shopify Payments transaction CSV and, optionally, the payout summary CSV. Analysis runs locally in this browser. Files are not uploaded to a server.</p>
+<div class="drop"><label for="transactions">Transaction export (required)</label><input id="transactions" type="file" accept=".csv,text/csv">
+<label for="payouts">Payout summary export (optional)</label><input id="payouts" type="file" accept=".csv,text/csv"></div>
+<button id="analyze">Analyze selected CSVs</button><div id="message" class="status" role="status">Ready. Use the sample report or select CSV files.</div>
+<div class="privacy">Privacy preview: this static demo uses browser memory only. It does not upload, retain, or transmit your selected CSV files.</div></section>
+<section class="panel"><h2>What the preview checks</h2><ul class="small">
+<li><b>Transaction arithmetic:</b> compares Shopify Net with Amount minus Fee.</li>
+<li><b>Payout grouping:</b> groups rows by Payout ID and keeps currencies separate.</li>
+<li><b>Payout summary:</b> compares totals only when date and currency identify one unambiguous group.</li>
+<li><b>Pending rows:</b> a blank Payout ID is flagged for review, not automatically called an error.</li>
+<li><b>Evidence:</b> findings point back to the source CSV row.</li></ul>
+<p class="muted small">This preview is a diagnostic aid, not accounting, tax, legal, audit, or fraud certification. Always verify findings against Shopify and bank source records.</p></section></div>
+<section id="results" class="panel hidden" style="margin-top:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2>Analysis preview</h2><div id="resultNote" class="muted small"></div></div><button id="downloadReport" class="secondary">Download HTML report</button></div>
+<div class="kpis"><div class="kpi"><strong id="txCount">0</strong><span>Transaction rows</span></div><div class="kpi"><strong id="payoutCount">0</strong><span>Payout IDs</span></div><div class="kpi"><strong id="findingCount">0</strong><span>Findings / review items</span></div></div><div id="findings"></div>
+<p class="muted small" style="margin-top:16px">Preview calculations use a 0.01 currency-unit tolerance. A finding is a prompt for human review, not proof of a missing or incorrect payment.</p></section>
+<section class="panel" style="margin-top:18px"><h2>How it works</h2><div class="steps">
+<div class="step"><b>1. Export</b><span class="muted small">Download Shopify Payments transaction details and, if available, the payout summary.</span></div>
+<div class="step"><b>2. Check</b><span class="muted small">Run a local browser preview. No store or bank credentials are requested.</span></div>
+<div class="step"><b>3. Review</b><span class="muted small">Download a report and verify every flagged row against the original records.</span></div></div></section></div></main>
+<footer><div class="wrap">Payout Exception Digest · Early-access product prototype. No payment processing, account registration, cloud upload, or recurring monitoring is enabled in this preview.</div></footer>
+<script>
+const $ = id => document.getElementById(id);
+const sampleTx = "Transaction Date,Type,Order,Payout Status,Payout Date,Payout ID,Amount,Fee,Net,Currency\n2026-12-18 10:00:00 +0000,charge,#1001,paid,2026-12-19,po_demo_1,100.00,3.00,97.00,USD\n2026-12-18 11:00:00 +0000,refund,#1002,paid,2026-12-19,po_demo_1,-10.00,0.00,-10.00,USD\n2026-12-19 09:00:00 +0000,charge,#1003,paid,2026-12-20,po_demo_2,50.00,1.00,49.00,USD\n2026-12-20 09:00:00 +0000,charge,#1004,pending,,,,25.00,0.75,24.25,USD";
+const samplePo = "Payout Date,Status,Fees,Total,Currency,Bank Reference\n2026-12-19,paid,3.00,87.00,USD,DEMO-BANK-001\n2026-12-20,paid,1.00,49.00,USD,DEMO-BANK-002";
+let lastReport = "";
+function parseCSV(text){const rows=[];let row=[],field="",quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++}else if(c==='"')quoted=false;else field+=c}
+ else if(c==='"')quoted=true;else if(c===","){row.push(field);field=""}else if(c==="\n"){row.push(field);rows.push(row);row=[];field=""}else if(c!=="\r")field+=c}
+ if(quoted)throw new Error("CSV contains an unfinished quoted field.");if(field.length||row.length){row.push(field);rows.push(row)}if(!rows.length)throw new Error("CSV is empty.");
+ const headers=rows.shift().map(x=>x.trim().toLowerCase());return rows.filter(r=>r.some(v=>v.trim()!=="")).map((r,index)=>{const o={_row:index+2};headers.forEach((h,i)=>o[h]=(r[i]||"").trim());return o})}
+function money(v,label,row){const n=Number(String(v||"").replace(/,/g,""));if(!Number.isFinite(n))throw new Error("Invalid "+label+" at CSV row "+row+".");return n}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function analyze(txText,poText){const tx=parseCSV(txText),required=["transaction date","type","order","payout date","payout id","amount","fee","net","currency"];
+ const missing=required.filter(k=>!Object.hasOwn(tx[0]||{},k));if(missing.length)throw new Error("Unsupported transaction CSV. Missing columns: "+missing.join(", "));
+ const findings=[],groups=new Map(),matches=[];
+ tx.forEach(r=>{const amount=money(r.amount,"Amount",r._row),fee=money(r.fee,"Fee",r._row),net=money(r.net,"Net",r._row),calc=amount-fee,delta=net-calc,currency=(r.currency||"").toUpperCase(),pid=r["payout id"]||"";
+ const add=(type,reason,expected="")=>findings.push({type,payout_id:pid,date:r["transaction date"],transaction:r.type,currency,observed:net.toFixed(2),expected,evidence:"transaction row "+r._row,reason});
+ if(!currency)add("missing_currency","Currency is blank; this row cannot be safely reconciled.");if(Math.abs(delta)>.010000001)add("transaction_net_mismatch","Net differs from Amount minus Fee by "+delta.toFixed(2),calc.toFixed(2));
+ matches.push({payout_id:pid,payout_date:r["payout date"],transaction_date:r["transaction date"],type:r.type,order:r.order,currency,amount:amount.toFixed(2),fee:fee.toFixed(2),net:net.toFixed(2),calculated_net:calc.toFixed(2),delta:delta.toFixed(2),row:r._row});
+ if(!pid)add("transaction_without_payout","Payout ID is blank; this may be a pending transaction, not an error.");else{if(!r["payout date"])add("payout_date_missing","Payout ID exists but Payout Date is blank.");const a=groups.get(pid)||[];a.push(r);groups.set(pid,a)}});
+ const grouped=new Map();for(const [pid,rows] of groups){const currencies=[...new Set(rows.map(r=>(r.currency||"").toUpperCase()))],dates=[...new Set(rows.map(r=>r["payout date"]).filter(Boolean))];
+ if(currencies.length!==1){findings.push({type:"payout_currency_mismatch",payout_id:pid,currency:currencies.join(","),evidence:"transaction rows "+rows.map(r=>r._row).join(", "),reason:"One payout ID contains multiple currencies."});continue}
+ if(dates.length>1){findings.push({type:"payout_date_mismatch",payout_id:pid,currency:currencies[0],evidence:"transaction rows "+rows.map(r=>r._row).join(", "),reason:"One payout ID contains multiple payout dates."});continue}
+ if(dates.length===1){const key=dates[0]+"|"+currencies[0],a=grouped.get(key)||[];a.push({pid,rows,total:rows.reduce((s,r)=>s+Number(r.net),0)});grouped.set(key,a)}}
+ if(poText){const po=parseCSV(poText),miss=["payout date","total","currency"].filter(k=>!Object.hasOwn(po[0]||{},k));if(miss.length)throw new Error("Unsupported payout summary CSV. Missing columns: "+miss.join(", "));
+ const byKey=new Map();po.forEach(r=>{const key=r["payout date"]+"|"+(r.currency||"").toUpperCase(),a=byKey.get(key)||[];a.push(r);byKey.set(key,a)});
+ for(const [key,summaries] of byKey){const tg=grouped.get(key)||[];if(summaries.length!==1||tg.length!==1){findings.push({type:"ambiguous_payout_summary_match",currency:key.split("|")[1],evidence:"payout summary rows "+summaries.map(r=>r._row).join(", "),reason:"Cannot safely match payout summary to one transaction payout group; no match was guessed."});continue}
+ const observed=money(summaries[0].total,"Total",summaries[0]._row),expected=tg[0].total;if(Math.abs(observed-expected)>.01)findings.push({type:"payout_total_mismatch",payout_id:tg[0].pid,date:key.split("|")[0],currency:key.split("|")[1],observed:observed.toFixed(2),expected:expected.toFixed(2),evidence:"transaction rows "+tg[0].rows.map(r=>r._row).join(", ")+"; summary row "+summaries[0]._row,reason:"Payout summary Total differs from the sum of transaction Net."})}}
+ return {tx,matches,findings,payouts:groups.size}}
+function makeReport(r){const rows=r.findings.map(f=>"<tr><td>"+esc(f.type)+"</td><td>"+esc(f.payout_id||"")+"</td><td>"+esc(f.date||"")+"</td><td>"+esc(f.currency||"")+"</td><td>"+esc(f.observed||"")+"</td><td>"+esc(f.expected||"")+"</td><td>"+esc(f.evidence||"")+"</td><td>"+esc(f.reason||"")+"</td></tr>").join("");
+ return "<!doctype html><html><head><meta charset=\"utf-8\"><title>Payout Exception Digest</title><style>body{font:14px/1.5 Arial,sans-serif;color:#172033;max-width:1100px;margin:40px auto;padding:0 20px}table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{background:#f2f5f8}small{color:#607087}</style></head><body><h1>Shopify Payments Payout Exception Digest</h1><small>Generated locally in your browser · Preview diagnostic only</small><p>Transactions: "+r.tx.length+" · Payout IDs: "+r.payouts+" · Findings: "+r.findings.length+"</p><h2>Findings</h2><table><thead><tr><th>Type</th><th>Payout ID</th><th>Date</th><th>Currency</th><th>Observed</th><th>Expected</th><th>Evidence</th><th>Reason</th></tr></thead><tbody>"+(rows||"<tr><td colspan=8>No findings.</td></tr>")+"</tbody></table><p><small>Verify findings against Shopify and bank source records. Not accounting, tax, legal, audit, or fraud certification.</small></p></body></html>"}
+function show(r,label){$("results").classList.remove("hidden");$("txCount").textContent=r.tx.length;$("payoutCount").textContent=r.payouts;$("findingCount").textContent=r.findings.length;$("resultNote").textContent=label;
+ $("findings").innerHTML=r.findings.length?'<div class="tablewrap"><table><thead><tr><th>Finding</th><th>Payout ID</th><th>Date</th><th>Currency</th><th>Observed</th><th>Expected</th><th>Evidence</th><th>Reason</th></tr></thead><tbody>'+r.findings.map(f=>"<tr><td>"+esc(f.type)+"</td><td>"+esc(f.payout_id||"")+"</td><td>"+esc(f.date||"")+"</td><td>"+esc(f.currency||"")+"</td><td>"+esc(f.observed||"")+"</td><td>"+esc(f.expected||"")+"</td><td>"+esc(f.evidence||"")+"</td><td>"+esc(f.reason||"")+"</td></tr>").join("")+"</tbody></table></div>":'<div class="status good">No findings in this preview. Still verify source records before relying on the result.</div>';
+ lastReport=makeReport(r);$("message").className="status good";$("message").textContent="Analysis complete. "+r.findings.length+" finding(s) need review."}
+$("tryDemo").addEventListener("click",()=>{try{show(analyze(sampleTx,samplePo),"Synthetic sample · four transactions · two payout IDs");$("results").scrollIntoView({behavior:"smooth"})}catch(e){$("message").className="status bad";$("message").textContent=e.message}});
+$("analyze").addEventListener("click",async()=>{try{const f=$("transactions").files[0];if(!f)throw new Error("Choose a transaction CSV first.");const tx=await f.text(),pf=$("payouts").files[0],po=pf?await pf.text():"";show(analyze(tx,po),"Local file preview · "+f.name+(pf?" + "+pf.name:""))}catch(e){$("message").className="status bad";$("message").textContent=e.message}});
+$("downloadReport").addEventListener("click",()=>{if(!lastReport)return;const url=URL.createObjectURL(new Blob([lastReport],{type:"text/html;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="payout-exception-digest.html";a.click();URL.revokeObjectURL(url)});
+</script></body></html>
