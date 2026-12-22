@@ -82,7 +82,7 @@ class PCloudClient:
         return self._request("checksumfile", {"fileid": int(file_id)})
 
     def create_folder(self, parent_folder_id: int, name: str) -> dict[str, Any]:
-        if not name or name in {".", ".."} or "/" in name or chr(92) in name or "\\0" in name:
+        if not name or name in {".", ".."} or "/" in name or chr(92) in name or chr(0) in name:
             raise ValueError("Folder name must be a single non-empty path segment.")
         return self._request("createfolder", {"folderid": int(parent_folder_id), "name": name}).get("metadata", {})
 
