@@ -47,7 +47,7 @@ Scores are prioritization aids, not proof of demand. The current imported candid
 - `self-funding cost ID AMOUNT --currency USD --note "..."` — record an operating cost.
 - `self-funding report` — show revenue, costs, net cash, and experiment status.
 - `self-funding staging init` — create the local eight-folder staging tree.
-- `self-funding staging put FILE --target RELATIVE/PATH` — copy an artifact into staging and enqueue it for future pCloud sync.
+- `self-funding staging put FILE --target RELATIVE/PATH` — copy an artifact into staging and enqueue it for pCloud sync.
 - `self-funding staging queue --status pending` — inspect pending/synced/failed artifacts.
 - `self-funding import-csv FILE.csv` — import opportunities from a CSV using the headers in `examples/opportunities.csv`.
 - `self-funding pcloud oauth-mock` — run a local-only OAuth protocol mock; no network or credentials required.
@@ -73,7 +73,7 @@ The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUND
 - [x] Evidence notes and cash revenue/cost tracking
 - [x] CSV import and summary report
 - [x] pCloud EU/US API adapter (EU default; real EU account verified)
-- [x] Local staging backend and SQLite sync outbox (remote upload worker pending)
+- [x] Local staging backend, SQLite sync outbox, and verified remote upload worker
 - [x] Initial global candidate shortlist and validation stop-loss plan
 - [ ] Customer interview / landing-page experiment tracker
 - [ ] Pluggable public-source research ingestion
