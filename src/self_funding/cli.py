@@ -140,6 +140,7 @@ def main() -> None:
             print("Exceptions and review warnings: " + str(result["exceptions"]))
             print("Exceptions CSV: " + str(result["exceptions_csv"]))
             print("Summary Markdown: " + str(result["summary_md"]))
+            print("Transaction matches CSV: " + str(result["transaction_matches_csv"]))
             print("Customer HTML report: " + str(result["report_html"]))
         elif args.command == "import-csv":
             init_db()
