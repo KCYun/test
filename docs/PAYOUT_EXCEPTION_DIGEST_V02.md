@@ -72,7 +72,8 @@ Optional tolerance defaults to 0.01 in the export currency's major unit:
 
 ## Outputs
 
-- `exceptions.csv` — machine-readable findings and source row evidence.\n- `transaction_matches.csv` — one row per source transaction, showing Payout ID assignment, Amount, Fee, Net, calculated Net, delta, status and source row.
+- `exceptions.csv` — machine-readable findings and source row evidence.
+- `transaction_matches.csv` — one row per source transaction, showing Payout ID assignment, Amount, Fee, Net, calculated Net, delta, status and source row.
 - `summary.md` — concise method and finding summary.
 - `report.html` — standalone customer-facing report. It uses HTML escaping for all imported values and works without external assets or network access.
 
@@ -82,7 +83,9 @@ The report is a diagnostic aid, not accounting, tax, or legal advice. It is not 
 
 The repository's synthetic sample has four transaction rows, two payout IDs and two payout summary rows. It intentionally contains one pending transaction with a blank Payout ID. Expected findings: one `transaction_without_payout` review item and no payout mismatch.
 
-## Paid-pilot validation\n\nSee [PAID_PILOT_PLAN.md](PAID_PILOT_PLAN.md) for the target buyer, pilot scope, experimental price, interview prompts, outreach draft and stop-loss rules.
+## Paid-pilot validation
+
+See [PAID_PILOT_PLAN.md](PAID_PILOT_PLAN.md) for the target buyer, pilot scope, experimental price, interview prompts, outreach draft and stop-loss rules.
 
 Do not build Shopify API access, scheduled ingestion, multi-store tenancy, or automated customer email before validating paid demand.
 
