@@ -31,6 +31,7 @@ Expected:
 ```bash
 cat data/shopify-digest/summary.md
 cat data/shopify-digest/exceptions.csv
+cat data/shopify-digest/transaction_matches.csv
 open data/shopify-digest/report.html
 ```
 
