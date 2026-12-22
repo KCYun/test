@@ -36,3 +36,16 @@ jobs:
             --out-dir /tmp/shopify-digest
           grep -q 'transaction_without_payout' /tmp/shopify-digest/exceptions.csv
           test -s /tmp/shopify-digest/report.html
+      - name: Smoke test browser-only product preview
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          page = Path("docs/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", page, flags=re.S)
+          assert scripts, "No inline browser script found"
+          assert "Files are not uploaded" in page
+          Path("/tmp/payout-preview.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/payout-preview.js
+          grep -q "Run the sample report" docs/index.html
