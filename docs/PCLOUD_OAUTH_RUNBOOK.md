@@ -44,7 +44,7 @@ export PCLOUD_REGION=eu
 tcsh:
 ```tcsh
 setenv PCLOUD_CLIENT_ID "YOUR_CLIENT_ID"
-setenv PCLOUD_REGION us
+setenv PCLOUD_REGION eu
 stty -echo
 printf "pCloud Client Secret: "
 setenv PCLOUD_CLIENT_SECRET "$<"
@@ -60,7 +60,7 @@ Do not put the Client Secret literal in a command that will be saved in shell hi
 self-funding pcloud auth
 ```
 
-The command opens the pCloud approval page. Sign in directly on pCloud and approve the app. The browser redirects to the loopback callback. The CLI checks OAuth state and the US region, exchanges the code over HTTPS, then stores the token in the OS Keyring. The token is not printed.
+The command opens the pCloud approval page. Sign in directly on pCloud and approve the app. The browser redirects to the loopback callback. The CLI checks OAuth state and the configured EU region, exchanges the code over HTTPS, then stores the token in the OS Keyring. The token is not printed.
 
 ## Verify and use
 
