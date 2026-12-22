@@ -52,7 +52,7 @@ Scores are prioritization aids, not proof of demand. The current imported candid
 - `self-funding import-csv FILE.csv` — import opportunities from a CSV using the headers in `examples/opportunities.csv`.
 - `self-funding pcloud oauth-mock` — run a local-only OAuth protocol mock; no network or credentials required.
 - `self-funding pcloud auth` / `logout` — authorize through a loopback callback and store/remove the token in OS Keyring.
-- `self-funding pcloud check|init-folders|list|upload` — pCloud account operations; live account verification remains pending.
+- `self-funding pcloud check|init-folders|list|upload|sync` — pCloud account operations; sync verifies remote SHA-256 before marking queue items synced.
 - `self-funding analyze-payouts --payouts FILE --transactions FILE --out-dir DIR` — generate a traceable payout exception report.
 
 The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUNDING_DB` to use another path. The database is local and excluded from Git.
@@ -72,14 +72,14 @@ The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUND
 - [x] Local opportunity scoring and SQLite ledger
 - [x] Evidence notes and cash revenue/cost tracking
 - [x] CSV import and summary report
-- [x] pCloud US-region API adapter (OAuth bearer token; live account verification pending)
+- [x] pCloud EU/US API adapter (EU default; real EU account verified)
 - [x] Local staging backend and SQLite sync outbox (remote upload worker pending)
 - [x] Initial global candidate shortlist and validation stop-loss plan
 - [ ] Customer interview / landing-page experiment tracker
 - [ ] Pluggable public-source research ingestion
-- [x] pCloud OAuth authorization-code callback and secure token handling (real account verification pending)
+- [x] pCloud OAuth authorization-code callback and secure token handling (real EU account verified)
 - [x] Deterministic payout/transaction CSV exception engine v0.1
-- [ ] Idempotent sync worker with remote verification
+- [x] Idempotent pCloud sync worker with remote SHA-256 verification
 - [ ] Scheduled runner with explicit source/API configuration
 - [ ] Deployment and payment integrations (only after compliance and payout checks)
 
@@ -87,18 +87,19 @@ See `docs/OPERATING_PLAN.md`, `docs/COMPETITOR_GAP_ANALYSIS.md`, and `docs/MVP_S
 
 ## Private pCloud storage
 
-This account uses the **US** data region (`https://api.pcloud.com`). The integration can use `PCLOUD_ACCESS_TOKEN` for local development or retrieve the token from the OS Keyring after `self-funding pcloud auth`. The real authorization flow is implemented but still requires pCloud app approval and real-account verification. See `docs/PCLOUD_OAUTH_RUNBOOK.md`.
+This account uses the **EU** data region (`https://eapi.pcloud.com`, `locationid=2`). EU is the default; set `PCLOUD_REGION=us` only for a US-region account. The integration can use `PCLOUD_ACCESS_TOKEN` for local development or retrieve the token from the OS Keyring after `self-funding pcloud auth`. Real EU authorization, macOS Keychain storage, folder initialization, upload, and remote listing have been verified end to end by the user. See `docs/PCLOUD_OAUTH_RUNBOOK.md`.
 
 ```bash
-export PCLOUD_REGION=us
+export PCLOUD_REGION=eu
 self-funding pcloud auth
 self-funding pcloud check
 self-funding pcloud init-folders
 self-funding pcloud list --folder-id 0
+self-funding pcloud sync
 ```
 
 ## Market experiment
 
 See `docs/INITIAL_MARKET_SCAN_2026-12-21.md` for recalculated candidate scores and the validation sprint. Import the starter sheet with `self-funding import-csv examples/initial_candidates.csv`. Scores are hypotheses, not proof of demand.
 
-See `docs/PAYOUT_CSV_MVP.md` and `docs/PAYOUT_CSV_MVP_RUNBOOK.md` for the first CSV analyzer. See `docs/STAGING_AND_SYNC_QUEUE.md` for local-first staging. The current queue does not perform remote pCloud sync.
+See `docs/PAYOUT_CSV_MVP.md` and `docs/PAYOUT_CSV_MVP_RUNBOOK.md` for the first CSV analyzer. See `docs/STAGING_AND_SYNC_QUEUE.md` for local-first staging. The `self-funding pcloud sync` worker now uploads queued files, checks EU SHA-256 with pCloud `checksumfile`, and marks an item synced only after verification.
