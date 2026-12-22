@@ -302,7 +302,8 @@ def analyze_shopify_payouts(
     payout_groups = sum(len(groups) for _ in [0])
     summary = [
         "# Shopify Payments Payout Exception Digest", "",
-        f"- Transaction rows: {len(tx_rows)}",\n        f"- Transaction match rows: {len(matches)}",
+        f"- Transaction rows: {len(tx_rows)}",
+        f"- Transaction match rows: {len(matches)}",
         f"- Payout IDs: {payout_groups}",
         f"- Payout summary rows: {len(payout_rows)}",
         f"- Exceptions and review warnings: {len(exceptions)}",
@@ -316,7 +317,8 @@ def analyze_shopify_payouts(
         summary.append("- No exceptions detected.")
     summary.extend([
         "", "## Method and limitations", "",
-        "- Transaction-level matching: each source row is assigned to its Payout ID group when present; see transaction_matches.csv.",\n        "- Transaction-level invariant: Shopify Net = Amount - Fee.",
+        "- Transaction-level matching: each source row is assigned to its Payout ID group when present; see transaction_matches.csv.",
+        "- Transaction-level invariant: Shopify Net = Amount - Fee.",
         "- Payout-level check: payout summary Total is compared with the sum of transaction Net.",
         "- Payout summary exports do not contain Payout ID; matching uses Payout Date + Currency only when unique on both sides.",
         "- Blank Payout ID is labelled for review and may represent a pending transaction.",
@@ -335,7 +337,8 @@ def analyze_shopify_payouts(
         "exceptions": len(exceptions),
         "exceptions_csv": str(output / "exceptions.csv"),
         "summary_md": str(output / "summary.md"),
-        "transaction_matches_csv": str(output / "transaction_matches.csv"),\n        "report_html": str(html_path),
+        "transaction_matches_csv": str(output / "transaction_matches.csv"),
+        "report_html": str(html_path),
     }
 
 
