@@ -25,6 +25,11 @@ class PCloudTests(unittest.TestCase):
         self.assertEqual(request.full_url, "https://api.pcloud.com/userinfo")
         self.assertEqual(request.get_header("Authorization"), "Bearer test-token")
 
+    def test_defaults_to_eu_endpoint(self):
+        client = PCloudClient(token="test-token")
+        self.assertEqual(client.region, "eu")
+        self.assertEqual(client.base_url, "https://eapi.pcloud.com")
+
     def test_rejects_unknown_region(self):
         with self.assertRaises(PCloudError):
             PCloudClient(token="x", region="ap")
