@@ -2,13 +2,13 @@
 
 ## Status and prerequisites
 
-The authorization-code implementation is in the repository, but it has **not** been tested against a real pCloud account. Run it only after:
+The authorization-code implementation has been verified against the project's real EU pCloud account on macOS using Keychain. For a fresh authorization or another account, confirm:
 - pCloud has approved the submitted app;
 - the app dashboard has a Client ID and Client Secret;
 - the exact Redirect URI below is registered in the app dashboard;
 - the operating system has a supported secure Keyring backend.
 
-This account is configured for the US region. The flow rejects a callback that reports a different region.
+The project's account is configured for the EU region (`locationid=2`, `https://eapi.pcloud.com`). EU is the default. The flow rejects a callback that reports a different region. Set `PCLOUD_REGION=us` only when authorizing a US-region account.
 
 ## App settings
 
@@ -38,7 +38,7 @@ export PCLOUD_CLIENT_ID
 read -r -s -p "pCloud Client Secret: " PCLOUD_CLIENT_SECRET
 echo
 export PCLOUD_CLIENT_SECRET
-export PCLOUD_REGION=us
+export PCLOUD_REGION=eu
 ```
 
 tcsh:
@@ -68,6 +68,7 @@ The command opens the pCloud approval page. Sign in directly on pCloud and appro
 self-funding pcloud check
 self-funding pcloud init-folders
 self-funding pcloud list --folder-id 0
+self-funding pcloud sync
 ```
 
 To remove the locally stored token:
@@ -86,4 +87,17 @@ self-funding pcloud logout
 
 ## Report back
 
-Share only command output with access tokens, callback query strings, client IDs and secrets removed. A successful `pcloud check` should report the connected US region and account user ID; never share a bearer token.
+Share only command output with access tokens, callback query strings, client IDs and secrets removed. A successful `pcloud check` should report the connected EU region and account user ID; never share a bearer token.
+
+
+## Verified account acceptance
+
+The user completed a real EU account end-to-end check:
+- OAuth authorization completed on macOS; token stored in macOS Keychain.
+- Remote HTTP API calls were restricted to `https://eapi.pcloud.com`.
+- `self-funding pcloud check` reported EU connection.
+- `self-funding pcloud init-folders` created the project root and eight subfolders.
+- `self-funding pcloud upload` and `list` confirmed a 591-byte report remotely.
+- No token or client secret was added to the repository.
+
+Do not copy account tokens, client secrets, or private customer exports into Git.
