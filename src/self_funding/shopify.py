@@ -29,7 +29,7 @@ def _read_shopify_csv(path: str | Path, required: dict[str, str]) -> list[dict[s
     with source.open("r", newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         actual = {str(name).strip().casefold(): name for name in (reader.fieldnames or [])}
-        missing = [label for key, label in required.items() if key.casefold() not in actual]
+        missing = [label for key, label in required.items() if label.casefold() not in actual]
         if missing:
             raise ValueError(f"{source.name} is not a supported Shopify CSV; missing columns: {', '.join(missing)}")
         rows: list[dict[str, str]] = []

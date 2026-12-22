@@ -45,7 +45,7 @@ jobs:
           scripts = re.findall(r"<script>(.*?)</script>", page, flags=re.S)
           assert scripts, "No inline browser script found"
           assert "Files are not uploaded" in page
-          Path("/tmp/payout-preview.js").write_text("\\n".join(scripts), encoding="utf-8")
+          Path("/tmp/payout-preview.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/payout-preview.js
           grep -q "Run the sample report" docs/index.html
