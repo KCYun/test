@@ -37,7 +37,7 @@ class PCloudClient:
                 self.token = (load_token() or "").strip()
             except RuntimeError:
                 self.token = ""
-        self.region = (region or os.environ.get("PCLOUD_REGION", "us")).strip().lower()
+        self.region = (region or os.environ.get("PCLOUD_REGION", "eu")).strip().lower()
         self.timeout = timeout
         if self.region not in API_HOSTS:
             raise PCloudError("PCLOUD_REGION must be 'us' or 'eu'.")
@@ -51,7 +51,7 @@ class PCloudClient:
         url = f"{self.base_url}/{method}"
         if query:
             url += f"?{query}"
-        headers = {"Authorization": f"Bearer {self.token}", "User-Agent": "ai-self-funding/0.2"}
+        headers = {"Authorization": f"Bearer {self.token}", "User-Agent": "ai-self-funding/0.3"}
         if content_type:
             headers["Content-Type"] = content_type
         request = urllib.request.Request(url, data=body, headers=headers, method="POST" if body is not None else "GET")
@@ -68,7 +68,6 @@ class PCloudClient:
             raise PCloudError("Unexpected pCloud API response.")
         result = payload.get("result")
         if result != 0:
-            # pCloud result codes are numeric; do not echo request URLs or auth headers.
             raise PCloudError(f"pCloud API returned result code {result}.")
         return payload
 
@@ -78,13 +77,16 @@ class PCloudClient:
     def list_folder(self, folder_id: int = 0) -> dict[str, Any]:
         return self._request("listfolder", {"folderid": int(folder_id)}).get("metadata", {})
 
+    def checksum_file(self, file_id: int) -> dict[str, Any]:
+        """Return pCloud's server-computed checksums (SHA-256 is available in EU)."""
+        return self._request("checksumfile", {"fileid": int(file_id)})
+
     def create_folder(self, parent_folder_id: int, name: str) -> dict[str, Any]:
-        if not name or name in {".", ".."} or "/" in name or chr(92) in name or "\0" in name:
+        if not name or name in {".", ".."} or "/" in name or chr(92) in name or "\\0" in name:
             raise ValueError("Folder name must be a single non-empty path segment.")
         return self._request("createfolder", {"folderid": int(parent_folder_id), "name": name}).get("metadata", {})
 
     def ensure_folder_path(self, path: str) -> int:
-        """Create path segments if absent and return the final folder ID."""
         parts = [part for part in path.strip("/").split("/") if part]
         current_id = 0
         for part in parts:
@@ -113,13 +115,12 @@ class PCloudClient:
             path.read_bytes(),
             f"\r\n--{boundary}--\r\n".encode(),
         ]
-        payload = self._request(
+        return self._request(
             "uploadfile",
             {"renameifexists": 1 if rename_if_exists else 0, "nopartial": 1},
             b"".join(chunks),
             f"multipart/form-data; boundary={boundary}",
         )
-        return payload
 
     def initialize_project_folders(self) -> dict[str, int]:
         root_id = self.ensure_folder_path(DEFAULT_FOLDERS[0])
