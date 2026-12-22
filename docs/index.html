@@ -44,7 +44,7 @@ main{padding:22px 0 65px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18
 <footer><div class="wrap">Payout Exception Digest · Early-access product prototype. No payment processing, account registration, cloud upload, or recurring monitoring is enabled in this preview.</div></footer>
 <script>
 const $ = id => document.getElementById(id);
-const sampleTx = "Transaction Date,Type,Order,Payout Status,Payout Date,Payout ID,Amount,Fee,Net,Currency\n2026-12-18 10:00:00 +0000,charge,#1001,paid,2026-12-19,po_demo_1,100.00,3.00,97.00,USD\n2026-12-18 11:00:00 +0000,refund,#1002,paid,2026-12-19,po_demo_1,-10.00,0.00,-10.00,USD\n2026-12-19 09:00:00 +0000,charge,#1003,paid,2026-12-20,po_demo_2,50.00,1.00,49.00,USD\n2026-12-20 09:00:00 +0000,charge,#1004,pending,,,,25.00,0.75,24.25,USD";
+const sampleTx = "Transaction Date,Type,Order,Payout Status,Payout Date,Payout ID,Amount,Fee,Net,Currency\n2026-12-18 10:00:00 +0000,charge,#1001,paid,2026-12-19,po_demo_1,100.00,3.00,97.00,USD\n2026-12-18 11:00:00 +0000,refund,#1002,paid,2026-12-19,po_demo_1,-10.00,0.00,-10.00,USD\n2026-12-19 09:00:00 +0000,charge,#1003,paid,2026-12-20,po_demo_2,50.00,1.00,49.00,USD\n2026-12-20 09:00:00 +0000,charge,#1004,pending,,,25.00,0.75,24.25,USD";
 const samplePo = "Payout Date,Status,Fees,Total,Currency,Bank Reference\n2026-12-19,paid,3.00,87.00,USD,DEMO-BANK-001\n2026-12-20,paid,1.00,49.00,USD,DEMO-BANK-002";
 let lastReport = "";
 function parseCSV(text){const rows=[];let row=[],field="",quoted=false;
