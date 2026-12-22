@@ -42,6 +42,6 @@ Retry failed items only after reviewing the error:
 self-funding pcloud sync --include-failed
 ```
 
-Use `--limit N` to cap a run. The worker verifies each staged file still matches the SHA-256 recorded in SQLite before upload. It also checks the remote SHA-256 after upload. If the upload response is lost, a later run recognizes an existing same-name/same-content file and marks the queue item synced without uploading it again.
+Run only one sync worker process at a time; no cross-process queue lease is implemented yet. Use `--limit N` to cap a run. The worker verifies each staged file still matches the SHA-256 recorded in SQLite before upload. It also checks the remote SHA-256 after upload. If the upload response is lost, a later run recognizes an existing same-name/same-content file and marks the queue item synced without uploading it again.
 
 EU pCloud's checksum endpoint provides SHA-256. The worker deliberately requires a valid remote SHA-256 and does not silently downgrade to file size or metadata hash alone.
