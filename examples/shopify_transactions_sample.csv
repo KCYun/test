@@ -1,0 +1,5 @@
+Transaction Date,Type,Order,Payout Status,Payout Date,Payout ID,Amount,Fee,Net,Currency
+2026-12-18 10:00:00 +0000,charge,#1001,paid,2026-12-19,po_demo_1,100.00,3.00,97.00,USD
+2026-12-18 11:00:00 +0000,refund,#1002,paid,2026-12-19,po_demo_1,-10.00,0.00,-10.00,USD
+2026-12-19 09:00:00 +0000,charge,#1003,paid,2026-12-20,po_demo_2,50.00,1.00,49.00,USD
+2026-12-20 09:00:00 +0000,charge,#1004,pending,,,25.00,0.75,24.25,USD
