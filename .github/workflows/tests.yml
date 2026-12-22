@@ -27,3 +27,12 @@ jobs:
           self-funding analyze-payouts             --payouts examples/payouts_sample.csv             --transactions examples/transactions_sample.csv             --out-dir /tmp/payout-report
           test "$(grep -c '^[^e]' /tmp/payout-report/exceptions.csv)" -ge 1
           grep -q 'Exceptions: 3' /tmp/payout-report/summary.md
+
+      - name: Smoke test Shopify payout digest
+        run: |
+          self-funding analyze-shopify-payouts \
+            --transactions examples/shopify_transactions_sample.csv \
+            --payouts examples/shopify_payouts_sample.csv \
+            --out-dir /tmp/shopify-digest
+          grep -q 'transaction_without_payout' /tmp/shopify-digest/exceptions.csv
+          test -s /tmp/shopify-digest/report.html
