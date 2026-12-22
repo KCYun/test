@@ -53,7 +53,8 @@ Scores are prioritization aids, not proof of demand. The current imported candid
 - `self-funding pcloud oauth-mock` — run a local-only OAuth protocol mock; no network or credentials required.
 - `self-funding pcloud auth` / `logout` — authorize through a loopback callback and store/remove the token in OS Keyring.
 - `self-funding pcloud check|init-folders|list|upload|sync` — pCloud account operations; sync verifies remote SHA-256 before marking queue items synced.
-- `self-funding analyze-payouts --payouts FILE --transactions FILE --out-dir DIR` — analyze the generic normalized CSV format.\n- `self-funding analyze-shopify-payouts --transactions FILE --payouts FILE --out-dir DIR` — analyze Shopify Payments exports and generate exceptions.csv, summary.md and a standalone customer HTML report.
+- `self-funding analyze-payouts --payouts FILE --transactions FILE --out-dir DIR` — analyze the generic normalized CSV format.
+- `self-funding analyze-shopify-payouts --transactions FILE --payouts FILE --out-dir DIR` — analyze Shopify Payments exports and generate exceptions.csv, summary.md and a standalone customer HTML report.
 
 The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUNDING_DB` to use another path. The database is local and excluded from Git.
 
@@ -78,7 +79,8 @@ The database is stored at `data/self_funding.sqlite3` by default. Set `SELF_FUND
 - [ ] Customer interview / landing-page experiment tracker
 - [ ] Pluggable public-source research ingestion
 - [x] pCloud OAuth authorization-code callback and secure token handling (real EU account verified)
-- [x] Deterministic generic payout/transaction CSV exception engine v0.1\n- [x] Shopify Payments CSV adapter, transaction-level Net checks, payout matching and standalone HTML digest v0.2
+- [x] Deterministic generic payout/transaction CSV exception engine v0.1
+- [x] Shopify Payments CSV adapter, transaction-level Net checks, payout matching and standalone HTML digest v0.2
 - [x] Idempotent pCloud sync worker with remote SHA-256 verification
 - [ ] Scheduled runner with explicit source/API configuration
 - [ ] Deployment and payment integrations (only after compliance and payout checks)
