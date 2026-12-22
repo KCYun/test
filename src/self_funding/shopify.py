@@ -299,7 +299,7 @@ def analyze_shopify_payouts(
     counts: dict[str, int] = defaultdict(int)
     for item in exceptions:
         counts[item["exception_type"]] += 1
-    payout_groups = sum(len(groups) for _ in [0])
+    payout_groups = len(groups)
     summary = [
         "# Shopify Payments Payout Exception Digest", "",
         f"- Transaction rows: {len(tx_rows)}",
