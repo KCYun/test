@@ -47,6 +47,11 @@ def test_shopify_adapter_checks_each_transaction_and_payout_total(tmp_path):
     assert result["payout_ids"] == 2
     assert result["exceptions"] == 0
     assert (tmp_path / "out" / "report.html").is_file()
+    assert (tmp_path / "out" / "transaction_matches.csv").is_file()
+    with (tmp_path / "out" / "transaction_matches.csv").open(encoding="utf-8") as handle:
+        matches = list(csv.DictReader(handle))
+    assert len(matches) == 3
+    assert matches[0]["match_status"] == "matched_to_payout_id"
     html = (tmp_path / "out" / "report.html").read_text()
     assert "Shopify Payments Payout Exception Digest" in html
     assert "No exceptions detected" in html
