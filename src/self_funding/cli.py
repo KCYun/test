@@ -48,6 +48,12 @@ def parser() -> argparse.ArgumentParser:
     payout.add_argument("--out-dir", required=True)
     payout.add_argument("--tolerance", default="0.01")
 
+    shopify = sub.add_parser("analyze-shopify-payouts", help="analyze Shopify Payments CSV exports and build an HTML digest")
+    shopify.add_argument("--transactions", required=True, help="Shopify Payments transaction CSV export")
+    shopify.add_argument("--payouts", help="optional Shopify payouts summary CSV export")
+    shopify.add_argument("--out-dir", required=True)
+    shopify.add_argument("--tolerance", default="0.01")
+
     imp = sub.add_parser("import-csv", help="import opportunities from CSV")
     imp.add_argument("file")
     sub.add_parser("report", help="show cash summary and opportunity pipeline")
@@ -123,6 +129,18 @@ def main() -> None:
             print("Exceptions: " + str(result["exceptions"]))
             print("Exceptions CSV: " + str(result["exceptions_csv"]))
             print("Summary Markdown: " + str(result["summary_md"]))
+        elif args.command == "analyze-shopify-payouts":
+            from .shopify import analyze_shopify_payouts
+            result = analyze_shopify_payouts(
+                args.transactions, args.out_dir, args.payouts, args.tolerance
+            )
+            print("Transaction rows: " + str(result["transaction_rows"]))
+            print("Payout IDs: " + str(result["payout_ids"]))
+            print("Payout summary rows: " + str(result["payout_summary_rows"]))
+            print("Exceptions and review warnings: " + str(result["exceptions"]))
+            print("Exceptions CSV: " + str(result["exceptions_csv"]))
+            print("Summary Markdown: " + str(result["summary_md"]))
+            print("Customer HTML report: " + str(result["report_html"]))
         elif args.command == "import-csv":
             init_db()
             with open(args.file, newline="", encoding="utf-8-sig") as f:
