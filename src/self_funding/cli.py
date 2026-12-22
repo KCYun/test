@@ -184,13 +184,10 @@ def main() -> None:
                 print(f"Callback region: US ({mock_result['hostname']})")
                 print(f"Token type: {mock_result['token_type']} (mock only; token value suppressed)")
             else:
-                from .pcloud import PCloudClient
+                from .pcloud import PCloudClient, normalize_user_info
                 client = PCloudClient()
                 if args.pcloud_command == "check":
-                    response = client.user_info()
-                    info = response.get("userinfo")
-                    if not isinstance(info, dict):
-                        info = response
+                    info = normalize_user_info(client.user_info())
                     print(f"Connected to pCloud ({client.region.upper()} region).")
                     print(f"Account user ID: {info.get('userid', 'available')}")
                     print(f"Premium: {info.get('premium', 'unknown')}")
