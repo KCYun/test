@@ -4,7 +4,7 @@ import unittest
 from io import BytesIO
 from unittest.mock import patch
 
-from self_funding.pcloud import PCloudClient, PCloudError
+from self_funding.pcloud import PCloudClient, PCloudError, normalize_user_info
 
 
 class FakeResponse(BytesIO):
@@ -24,6 +24,16 @@ class PCloudTests(unittest.TestCase):
         request = mocked.call_args.args[0]
         self.assertEqual(request.full_url, "https://api.pcloud.com/userinfo")
         self.assertEqual(request.get_header("Authorization"), "Bearer test-token")
+
+    def test_normalize_top_level_userinfo_fields(self):
+        info = normalize_user_info({"result": 0, "userid": 283612, "premium": True})
+        self.assertEqual(info["userid"], 283612)
+        self.assertIs(info["premium"], True)
+
+    def test_normalize_legacy_nested_userinfo_fields(self):
+        info = normalize_user_info({"result": 0, "userinfo": {"userid": 123, "premium": False}})
+        self.assertEqual(info["userid"], 123)
+        self.assertIs(info["premium"], False)
 
     def test_defaults_to_eu_endpoint(self):
         client = PCloudClient(token="test-token")
