@@ -139,7 +139,7 @@ def delete_token() -> None:
 
 
 def authorize_local(client_id: str, client_secret: str, redirect_uri: str,
-                    expected_region: str = "us", timeout: int = 180,
+                    expected_region: str = "eu", timeout: int = 180,
                     open_browser: bool = True) -> dict[str, Any]:
     """Run a loopback authorization-code flow and save the token to OS Keyring."""
     if expected_region not in {"us", "eu"}:
