@@ -1,7 +1,6 @@
 # Local staging and pCloud sync queue
 
-Until the pCloud OAuth application is approved, research artifacts can be
-stored locally with the same eight-folder layout planned for pCloud.
+Research artifacts are staged locally first using the same eight-folder layout as the verified pCloud EU account.
 
 ## Commands
 
@@ -15,10 +14,7 @@ The queue stores the absolute local path, pCloud-relative target path, SHA-256,
 and state. Staging is idempotent for identical content. A different file is
 never allowed to silently overwrite an existing staged artifact.
 
-States are `pending`, `synced`, and `failed`. The current release only
-stages and inspects items; it does not pretend files have been uploaded.
-After pCloud OAuth is approved, a later `pcloud sync` command will upload
-pending entries, verify remote success, and only then mark them synced.
+States are `pending`, `synced`, and `failed`. The `self-funding pcloud sync` worker uploads pending items and verifies the remote SHA-256 using pCloud's EU `checksumfile` API before marking an item synced. A matching remote file is treated as already uploaded, so reruns are idempotent. A same-name/different-content collision is failed for manual review and is never intentionally overwritten.
 
 ## Data safety
 
@@ -29,3 +25,23 @@ pending entries, verify remote success, and only then mark them synced.
   customer personal/financial data.
 - The sync queue is an outbox, not a backup by itself. Keep an independent
   backup of the SQLite database.
+
+
+## Run the worker
+
+```bash
+export PCLOUD_REGION=eu
+self-funding pcloud check
+self-funding pcloud sync
+self-funding staging queue --status all
+```
+
+Retry failed items only after reviewing the error:
+
+```bash
+self-funding pcloud sync --include-failed
+```
+
+Use `--limit N` to cap a run. The worker verifies each staged file still matches the SHA-256 recorded in SQLite before upload. It also checks the remote SHA-256 after upload. If the upload response is lost, a later run recognizes an existing same-name/same-content file and marks the queue item synced without uploading it again.
+
+EU pCloud's checksum endpoint provides SHA-256. The worker deliberately requires a valid remote SHA-256 and does not silently downgrade to file size or metadata hash alone.
