@@ -22,7 +22,7 @@ Export from Shopify Admin → Finance → Payouts → View transactions → Expo
 - `Net`
 - `Currency`
 
-Additional Shopify columns are ignored. The adapter accepts UTF-8/UTF-8-BOM CSV.
+Additional Shopify columns are ignored. The adapter accepts UTF-8/UTF-8-BOM CSV. Column definitions are based on the [Shopify Help Center export documentation](https://help.shopify.com/en/manual/payments/shopify-payments/payouts/view-details).
 
 ### Optional: Shopify payouts summary export
 
@@ -82,7 +82,7 @@ The report is a diagnostic aid, not accounting, tax, or legal advice. It is not 
 
 The repository's synthetic sample has four transaction rows, two payout IDs and two payout summary rows. It intentionally contains one pending transaction with a blank Payout ID. Expected findings: one `transaction_without_payout` review item and no payout mismatch.
 
-## Paid-pilot validation
+## Paid-pilot validation\n\nSee [PAID_PILOT_PLAN.md](PAID_PILOT_PLAN.md) for the target buyer, pilot scope, experimental price, interview prompts, outreach draft and stop-loss rules.
 
 Do not build Shopify API access, scheduled ingestion, multi-store tenancy, or automated customer email before validating paid demand.
 
