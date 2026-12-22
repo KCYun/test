@@ -31,6 +31,16 @@ def test_parse_and_mock_exchange_us_callback():
     assert result["hostname"] == "api.pcloud.com"
 
 
+def test_parse_eu_callback():
+    state = new_state()
+    callback = parse_callback(
+        f"code=sample-code&state={state}&locationid=2&hostname=eapi.pcloud.com",
+        state,
+    )
+    assert callback.location_id == 2
+    assert callback.hostname == "eapi.pcloud.com"
+
+
 def test_reject_state_mismatch():
     with pytest.raises(OAuthCallbackError, match="state mismatch"):
         parse_callback("code=x&state=wrong&locationid=1&hostname=api.pcloud.com", "right")
