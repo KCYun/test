@@ -55,7 +55,7 @@ def parser() -> argparse.ArgumentParser:
     staging = sub.add_parser("staging", help="local-first artifact staging and sync outbox")
     staging_sub = staging.add_subparsers(dest="staging_command", required=True)
     staging_sub.add_parser("init", help="create the standard local staging folders")
-    staging_put = staging_sub.add_parser("put", help="stage a file and enqueue it for later pCloud sync")
+    staging_put = staging_sub.add_parser("put", help="stage a file and enqueue it for pCloud sync")
     staging_put.add_argument("file")
     staging_put.add_argument("--target", required=True, help="relative path under the standard project folders")
     staging_queue = staging_sub.add_parser("queue", help="show queued artifacts")
@@ -174,14 +174,14 @@ def main() -> None:
                 redirect_uri = "http://127.0.0.1:8765/callback"
                 authorize_url = build_authorize_url("MOCK_CLIENT_ID", redirect_uri, state)
                 callback = parse_callback(
-                    f"code=MOCK_AUTH_CODE&state={state}&locationid=1&hostname=api.pcloud.com",
+                    f"code=MOCK_AUTH_CODE&state={state}&locationid=2&hostname=eapi.pcloud.com",
                     state,
                 )
                 mock_result = exchange_code_with_mock(callback)
                 print("OAuth protocol mock passed (no network request was made).")
                 print(f"Authorize endpoint: {urlparse(authorize_url).scheme}://{urlparse(authorize_url).netloc}{urlparse(authorize_url).path}")
                 print(f"Response type: {parse_qs(urlparse(authorize_url).query)['response_type'][0]}")
-                print(f"Callback region: US ({mock_result['hostname']})")
+                print(f"Callback region: EU ({mock_result['hostname']})")
                 print(f"Token type: {mock_result['token_type']} (mock only; token value suppressed)")
             else:
                 from .pcloud import PCloudClient, normalize_user_info
