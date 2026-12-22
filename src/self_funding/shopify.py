@@ -78,6 +78,7 @@ def analyze_shopify_payouts(
         raise ValueError("tolerance must be non-negative")
 
     exceptions: list[dict[str, str]] = []
+    matches: list[dict[str, str]] = []
     groups: dict[str, list[dict[str, str]]] = defaultdict(list)
     seen_signatures: dict[tuple[str, ...], int] = {}
     for row in tx_rows:
@@ -88,6 +89,37 @@ def analyze_shopify_payouts(
         fee = _decimal(row["fee"], filename, line, "Fee")
         net = _decimal(row["net"], filename, line, "Net")
         calculated = amount - fee
+        if not currency:
+            exceptions.append({
+                "exception_type": "missing_currency", "payout_id": payout_id,
+                "transaction_date": row["transaction_date"], "transaction_type": row["type"],
+                "order_reference": row["order"], "currency": "",
+                "observed_amount": _fmt(net), "expected_amount": _fmt(calculated),
+                "source_file": filename, "source_row": line,
+                "evidence_rows": f"{filename}:{line}",
+                "reason": "Currency is blank; transaction cannot be safely reconciled",
+            })
+        match_status = "pending_no_payout_id" if not payout_id else (
+            "payout_date_missing" if not row["payout_date"] else "matched_to_payout_id"
+        )
+        matches.append({
+            "payout_id": payout_id, "payout_date": row["payout_date"],
+            "transaction_date": row["transaction_date"], "transaction_type": row["type"],
+            "order_reference": row["order"], "currency": currency,
+            "amount": _fmt(amount), "fee": _fmt(fee), "net": _fmt(net),
+            "calculated_net": _fmt(calculated), "delta": _fmt(net - calculated),
+            "match_status": match_status, "source_file": filename, "source_row": line,
+        })
+        if payout_id and not row["payout_date"]:
+            exceptions.append({
+                "exception_type": "payout_date_missing", "payout_id": payout_id,
+                "transaction_date": row["transaction_date"], "transaction_type": row["type"],
+                "order_reference": row["order"], "currency": currency,
+                "observed_amount": _fmt(net), "expected_amount": "",
+                "source_file": filename, "source_row": line,
+                "evidence_rows": f"{filename}:{line}",
+                "reason": "Payout ID exists but Payout Date is blank; payout summary matching is unavailable",
+            })
         if abs(net - calculated) > allowed:
             exceptions.append({
                 "exception_type": "transaction_net_mismatch",
@@ -254,6 +286,16 @@ def analyze_shopify_payouts(
         writer.writeheader()
         writer.writerows(exceptions)
 
+    match_fields = [
+        "payout_id", "payout_date", "transaction_date", "transaction_type",
+        "order_reference", "currency", "amount", "fee", "net",
+        "calculated_net", "delta", "match_status", "source_file", "source_row",
+    ]
+    with (output / "transaction_matches.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=match_fields)
+        writer.writeheader()
+        writer.writerows(matches)
+
     counts: dict[str, int] = defaultdict(int)
     for item in exceptions:
         counts[item["exception_type"]] += 1
@@ -293,7 +335,7 @@ def analyze_shopify_payouts(
         "exceptions": len(exceptions),
         "exceptions_csv": str(output / "exceptions.csv"),
         "summary_md": str(output / "summary.md"),
-        "report_html": str(html_path),
+        "transaction_matches_csv": str(output / "transaction_matches.csv"),\n        "report_html": str(html_path),
     }
 
 
@@ -341,7 +383,7 @@ main{{max-width:1120px;margin:40px auto;padding:0 22px}}h1{{font-size:26px;margi
 section{{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}}h2{{font-size:18px;margin:0 0 14px}}table{{border-collapse:collapse;width:100%;font-size:12px}}th,td{{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}}th{{background:#f1f5f9;white-space:nowrap}}td{{overflow-wrap:anywhere}}.note{{color:var(--muted);font-size:12px}}@media(max-width:720px){{.cards{{grid-template-columns:1fr}}section{{overflow-x:auto}}}}
 </style></head><body><main>
 <h1>Shopify Payments Payout Exception Digest</h1>
-<div class="sub">CSV-based diagnostic report · Generated locally · No source files modified</div>
+<div class="sub">CSV-based diagnostic report · Generated locally · No source files modified · <a href="transaction_matches.csv">Download transaction matches</a></div>
 <div class="cards">{card_html}</div>
 <section><h2>Finding counts</h2><ul>{count_html}</ul></section>
 <section><h2>Exceptions and review warnings</h2>
