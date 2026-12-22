@@ -72,7 +72,7 @@ Optional tolerance defaults to 0.01 in the export currency's major unit:
 
 ## Outputs
 
-- `exceptions.csv` — machine-readable findings and source row evidence.
+- `exceptions.csv` — machine-readable findings and source row evidence.\n- `transaction_matches.csv` — one row per source transaction, showing Payout ID assignment, Amount, Fee, Net, calculated Net, delta, status and source row.
 - `summary.md` — concise method and finding summary.
 - `report.html` — standalone customer-facing report. It uses HTML escaping for all imported values and works without external assets or network access.
 
